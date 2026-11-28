@@ -32,7 +32,7 @@
   },
   {
     "name": "Node disk above 85%",
-    "interval": "15m",
+    "interval": "1h",
     "thresholdType": "above",
     "threshold": 85,
     "chartConfig": {
@@ -78,7 +78,7 @@
           "alias": "restarts"
         }
       ],
-      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name'], ResourceAttributes['k8s.container.name']"
+      "groupBy": "ResourceAttributes['k8s.namespace.name'] AS namespace, ResourceAttributes['k8s.pod.name'] AS pod, ResourceAttributes['k8s.container.name'] AS container"
     }
   },
   {
@@ -100,15 +100,14 @@
       ],
       "where": "Value NOT IN (2, 3)",
       "whereLanguage": "sql",
-      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name']"
+      "groupBy": "ResourceAttributes['k8s.namespace.name'] AS namespace, ResourceAttributes['k8s.pod.name'] AS pod"
     }
   },
   {
     "name": "Container memory above 95% of limit",
-    "interval": "15m",
-    "numConsecutiveWindows": 2,
+    "interval": "1h",
     "thresholdType": "above",
-    "threshold": 0.95,
+    "threshold": 95,
     "chartConfig": {
       "displayType": "line",
       "source": "Metrics",
@@ -116,11 +115,24 @@
         {
           "aggFn": "avg",
           "metricType": "gauge",
-          "metricName": "k8s.container.memory_limit_utilization",
-          "alias": "share of limit"
+          "metricName": "container.memory.working_set",
+          "alias": "working set"
+        },
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.container.memory_limit",
+          "alias": "limit"
         }
       ],
-      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name'], ResourceAttributes['k8s.container.name']"
+      "groupBy": "ResourceAttributes['k8s.namespace.name'] AS namespace, ResourceAttributes['k8s.pod.name'] AS pod, ResourceAttributes['k8s.container.name'] AS container",
+      "formulas": [
+        {
+          "expression": "A / B * 100",
+          "alias": "memory used % of limit"
+        }
+      ],
+      "showOperandSeries": false
     }
   },
   {
