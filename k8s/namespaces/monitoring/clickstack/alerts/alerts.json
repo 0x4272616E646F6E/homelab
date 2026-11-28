@@ -1,0 +1,180 @@
+[
+  {
+    "name": "Node memory above 90%",
+    "interval": "5m",
+    "thresholdType": "above",
+    "threshold": 90,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Metrics",
+      "select": [
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.node.memory.working_set",
+          "alias": "working set"
+        },
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.node.memory.available",
+          "alias": "available"
+        }
+      ],
+      "formulas": [
+        {
+          "expression": "A / (A + B) * 100",
+          "alias": "memory used %"
+        }
+      ],
+      "showOperandSeries": false
+    }
+  },
+  {
+    "name": "Node disk above 85%",
+    "interval": "15m",
+    "thresholdType": "above",
+    "threshold": 85,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Metrics",
+      "select": [
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.node.filesystem.usage",
+          "alias": "used"
+        },
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.node.filesystem.capacity",
+          "alias": "capacity"
+        }
+      ],
+      "formulas": [
+        {
+          "expression": "A / B * 100",
+          "alias": "disk used %"
+        }
+      ],
+      "showOperandSeries": false
+    }
+  },
+  {
+    "name": "Container restarted",
+    "interval": "5m",
+    "thresholdType": "above",
+    "threshold": 1,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Metrics",
+      "select": [
+        {
+          "aggFn": "max",
+          "metricType": "gauge",
+          "metricName": "k8s.container.restarts",
+          "periodAggFn": "delta",
+          "alias": "restarts"
+        }
+      ],
+      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name'], ResourceAttributes['k8s.container.name']"
+    }
+  },
+  {
+    "name": "Pod not running for 15 minutes",
+    "interval": "5m",
+    "numConsecutiveWindows": 3,
+    "thresholdType": "above",
+    "threshold": 1,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Metrics",
+      "select": [
+        {
+          "aggFn": "count",
+          "metricType": "gauge",
+          "metricName": "k8s.pod.phase",
+          "alias": "samples not running"
+        }
+      ],
+      "where": "Value NOT IN (2, 3)",
+      "whereLanguage": "sql",
+      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name']"
+    }
+  },
+  {
+    "name": "Container memory above 95% of limit",
+    "interval": "15m",
+    "numConsecutiveWindows": 2,
+    "thresholdType": "above",
+    "threshold": 0.95,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Metrics",
+      "select": [
+        {
+          "aggFn": "avg",
+          "metricType": "gauge",
+          "metricName": "k8s.container.memory_limit_utilization",
+          "alias": "share of limit"
+        }
+      ],
+      "groupBy": "ResourceAttributes['k8s.namespace.name'], ResourceAttributes['k8s.pod.name'], ResourceAttributes['k8s.container.name']"
+    }
+  },
+  {
+    "name": "Ingress 5xx burst",
+    "interval": "5m",
+    "thresholdType": "above",
+    "threshold": 20,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Logs",
+      "select": [
+        {
+          "aggFn": "count",
+          "alias": "5xx responses"
+        }
+      ],
+      "where": "ServiceName = 'nginx-gateway-fabric' AND toUInt16OrZero(LogAttributes['status_code']) >= 500",
+      "whereLanguage": "sql"
+    }
+  },
+  {
+    "name": "No logs received for 15 minutes",
+    "interval": "15m",
+    "thresholdType": "below",
+    "threshold": 1,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Logs",
+      "select": [
+        {
+          "aggFn": "count",
+          "alias": "log lines"
+        }
+      ],
+      "where": "",
+      "whereLanguage": "sql"
+    }
+  },
+  {
+    "name": "UniFi OS admin login",
+    "interval": "5m",
+    "thresholdType": "above",
+    "threshold": 1,
+    "chartConfig": {
+      "displayType": "line",
+      "source": "Logs",
+      "select": [
+        {
+          "aggFn": "count",
+          "alias": "logins"
+        }
+      ],
+      "where": "LogAttributes['cef_vendor'] = 'Ubiquiti' AND LogAttributes['cef_name'] = 'Admin Accessed UniFi OS'",
+      "whereLanguage": "sql"
+    }
+  }
+]

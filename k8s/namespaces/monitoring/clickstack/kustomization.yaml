@@ -12,6 +12,7 @@ resources:
   - httproute.yaml
   - syslog-service.yaml
   - syslog-routes.yaml
+  - alerts-cronjob.yaml
 configMapGenerator:
   - name: clickstack-dashboards
     namespace: monitoring
@@ -24,3 +25,11 @@ configMapGenerator:
       - dashboards/logs-and-events.json
       - dashboards/unifi-network.json
       - dashboards/unifi-dns.json
+  - name: clickstack-alerts
+    namespace: monitoring
+    options:
+      disableNameSuffixHash: true
+    files:
+      - alerts/apply.mjs
+      - alerts/alerts.json
+      - alerts/discord-body.hbs

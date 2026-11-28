@@ -1,0 +1,69 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: clickstack-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: clickstack-alerts
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: clickstack-alerts
+        spec:
+          runtimeClassName: gvisor
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: apply
+              image: docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+              command:
+                - node
+                - /alerts/apply.mjs
+              env:
+                - name: HYPERDX_API_URL
+                  value: http://clickstack-app.monitoring.svc.cluster.local:3000/api/api/v2
+                - name: HYPERDX_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: clickstack-secrets
+                      key: hyperdx-access-key
+                - name: DISCORD_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: clickstack-secrets
+                      key: discord-webhook-url
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: alerts
+                  mountPath: /alerts
+                  readOnly: true
+          volumes:
+            - name: alerts
+              configMap:
+                name: clickstack-alerts
