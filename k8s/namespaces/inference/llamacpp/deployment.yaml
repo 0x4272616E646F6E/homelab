@@ -58,7 +58,8 @@ spec:
           - --cache-type-v
           - q8_0
           - --parallel
-          - "1"
+          - "2"
+          - --kv-unified
           - --jinja
           - --temp
           - "1.0"
