@@ -167,7 +167,7 @@
           "alias": "log lines"
         }
       ],
-      "where": "",
+      "where": "ServiceName != 'hdx-oss-api'",
       "whereLanguage": "sql"
     }
   },

@@ -58,14 +58,14 @@ data:
         memory: 256Mi
       limits:
         cpu: "2"
-        memory: 512Mi
+        memory: 1Gi
 
     annotations:
       goldilocks.fairwinds.com/vpa-resource-policy: >
         { "containerPolicies": [
         { "containerName": "opentelemetry-collector",
         "minAllowed": { "cpu": "100m", "memory": "256Mi" },
-        "maxAllowed": { "cpu": "2", "memory": "512Mi" },
+        "maxAllowed": { "cpu": "2", "memory": "1Gi" },
         "controlledValues": "RequestsOnly" } ] }
 
     ports:
