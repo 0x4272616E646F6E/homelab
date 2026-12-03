@@ -30,6 +30,7 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
     files:
-      - alerts/apply.mjs
+      - alerts/apply.py
       - alerts/alerts.json
       - alerts/discord-body.hbs
+      - alerts/investigator-body.hbs

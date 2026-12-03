@@ -50,3 +50,45 @@ spec:
         - ports:
             - port: "1514"
               protocol: UDP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alert-bridge
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alert-bridge
+  ingressDeny:
+    - fromEndpoints:
+        - matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: NotIn
+              values:
+                - clickstack
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: holmes
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app: holmes
+  ingressDeny:
+    - fromEndpoints:
+        - matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: NotIn
+              values:
+                - alert-bridge
+      toPorts:
+        - ports:
+            - port: "5050"
+              protocol: TCP

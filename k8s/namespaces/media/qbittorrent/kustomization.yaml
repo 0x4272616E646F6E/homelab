@@ -7,8 +7,12 @@ labels:
     includeSelectors: false
 resources:
   - pvc.yaml
-  - configmap.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml
   - networkpolicy.yaml
+configMapGenerator:
+  - name: qbittorrent-port-forward-sync
+    namespace: media
+    files:
+      - qb_port_sync.py

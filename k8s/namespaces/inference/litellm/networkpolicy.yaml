@@ -53,3 +53,13 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            app: holmes
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP

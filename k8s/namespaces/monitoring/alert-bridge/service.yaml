@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-bridge
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: alert-bridge
+spec:
+  selector:
+    app.kubernetes.io/name: alert-bridge
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+  type: ClusterIP

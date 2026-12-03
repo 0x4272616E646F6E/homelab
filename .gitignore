@@ -51,3 +51,4 @@ docker-compose.override.yml
 
 # Ignore any generated configuration files
 .kustomize/
+__pycache__/

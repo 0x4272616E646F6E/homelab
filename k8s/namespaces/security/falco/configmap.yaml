@@ -96,7 +96,11 @@ data:
               comps: [=, =]
               values:
                 - [development, renovate-config-map]
-                - [media, qbittorrent-port-forward-sync]
+            - name: homelab_qbittorrent_port_sync_script
+              fields: [ka.target.namespace, ka.req.configmap.name]
+              comps: [=, startswith]
+              values:
+                - [media, qbittorrent-port-forward-sync-]
           override:
             exceptions: append
 

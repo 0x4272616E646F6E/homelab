@@ -13,3 +13,5 @@ resources:
   - serviceaccount.yaml
   - clickstack/
   - otel-k8s/
+  - alert-bridge/
+  - holmes/

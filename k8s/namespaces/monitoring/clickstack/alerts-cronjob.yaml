@@ -31,10 +31,11 @@ spec:
               type: RuntimeDefault
           containers:
             - name: apply
-              image: docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+              # renovate: datasource=docker depName=python
+              image: docker.io/library/python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
               command:
-                - node
-                - /alerts/apply.mjs
+                - python3
+                - /alerts/apply.py
               env:
                 - name: HYPERDX_API_URL
                   value: http://clickstack-app.monitoring.svc.cluster.local:3000/api/api/v2
@@ -48,6 +49,14 @@ spec:
                     secretKeyRef:
                       name: clickstack-secrets
                       key: discord-webhook-url
+                - name: BRIDGE_URL
+                  value: http://alert-bridge.monitoring.svc.cluster.local:8080/hyperdx
+                - name: BRIDGE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: holmes-secrets
+                      key: bridge-token
+                      optional: true
               resources:
                 requests:
                   cpu: 10m

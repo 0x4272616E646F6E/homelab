@@ -156,6 +156,12 @@
       "automerge": false
     },
     {
+      "description": "Never auto-merge HolmesGPT. Its local-model support is experimental and a release can degrade investigations without any error; each bump gets a human look.",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["holmes"],
+      "automerge": false
+    },
+    {
       "description": "Keep Jellyfin on semver tags only",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],

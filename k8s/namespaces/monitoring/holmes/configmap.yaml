@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: holmes-config-map
+  namespace: monitoring
+data:
+  values.yaml: |-
+    enableTelemetry: false
+    sentryDSN: ""
+    revisionHistoryLimit: 2
+
+    apiAuth:
+      enabled: true
+      existingSecret: holmes-secrets
+
+    crdPermissions:
+      argo: false
+      flux: true
+      kafka: false
+      keda: false
+      crossplane: false
+      istio: false
+      gatewayApi: true
+      velero: false
+      externalSecrets: false
+
+    additionalEnvVars:
+      - name: OPENAI_API_BASE
+        value: http://litellm.inference.svc.cluster.local:4000/v1
+      - name: OPENAI_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: holmes-secrets
+            key: litellm-api-key
+      - name: MODEL
+        value: local
+      - name: MAX_STEPS
+        value: "20"
+      - name: LITELLM_LOCAL_MODEL_COST_MAP
+        value: "True"
+      - name: CLICKHOUSE_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: clickstack-secrets
+            key: holmes-clickhouse-password
+      - name: CLICKHOUSE_URL
+        value: clickhouse+http://holmes:$(CLICKHOUSE_PASSWORD)@clickstack-clickhouse-clickhouse-headless.monitoring.svc.cluster.local:8123/default
+
+    modelList:
+      local:
+        model: openai/Swift-1.5-Qwen3.8-27B
+        api_base: "{{ env.OPENAI_API_BASE }}"
+        api_key: "{{ env.OPENAI_API_KEY }}"
+        temperature: 1
+        max_tokens: 4096
+        custom_args:
+          max_context_size: 60000
+
+    toolsets:
+      kubernetes/core:
+        enabled: true
+      kubernetes/logs:
+        enabled: true
+      skills:
+        enabled: true
+      robusta:
+        enabled: false
+      internet:
+        enabled: false
+      prometheus/metrics:
+        enabled: false
+      connectivity_check:
+        enabled: false
+      bash:
+        enabled: false
+      clickstack:
+        type: database
+        enabled: true
+        config:
+          connection_url: "{{ env.CLICKHOUSE_URL }}"
+          clickhouse_use_http_json: true
+          read_only: true
+          max_rows: 200
+        llm_instructions: >-
+          Telemetry for this cluster. Tables: otel_logs (Timestamp, ServiceName,
+          SeverityText, Body, ResourceAttributes, LogAttributes), otel_metrics_gauge
+          and otel_metrics_sum (TimeUnix, MetricName, Value, ResourceAttributes),
+          otel_metrics_histogram, otel_traces. ResourceAttributes and LogAttributes
+          are Map(String,String): read keys as ResourceAttributes['k8s.pod.name'],
+          ['k8s.namespace.name'], ['k8s.container.name'], ['k8s.node.name']. Always
+          filter by a time range on Timestamp or TimeUnix and aggregate (count, avg,
+          max, GROUP BY toStartOfInterval) instead of selecting raw rows; at most 200
+          rows are returned. Container memory: MetricName
+          'container.memory.working_set' against 'k8s.container.memory_limit'.
+          Restarts: 'k8s.container.restarts'. Pod phase: 'k8s.pod.phase' (2 =
+          Running, 3 = Succeeded).
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 2048Mi
+      limits:
+        memory: 2048Mi

@@ -9,6 +9,7 @@ data:
       config:
         FRONTEND_URL: "https://hyperdx.hosted.fail"
         USAGE_STATS_ENABLED: "false"
+        WEBHOOK_HOSTNAME_ALLOWLIST: "alert-bridge.monitoring.svc.cluster.local"
       deployment:
         resources:
           requests:
@@ -48,6 +49,19 @@ data:
           settings:
             logger:
               level: information
+            extraUsersConfig:
+              profiles:
+                holmes_ro:
+                  readonly: 2
+                  max_execution_time: 30
+                  max_result_rows: 10000
+                  result_overflow_mode: break
+                  max_memory_usage: 2000000000
+              users:
+                holmes:
+                  profile: holmes_ro
+                  grants:
+                    - query: "GRANT SHOW ON default.*, SELECT ON default.otel_*"
           containerTemplate:
             resources:
               requests:

@@ -144,14 +144,14 @@ spec:
               mountPath: /downloads
               subPath: downloads
         - name: port-forward-sync
-          # renovate: datasource=docker depName=ghcr.io/nushell/nushell
-          image: ghcr.io/nushell/nushell:latest@sha256:7956bf3194ddc4995bc5af21514152dad7d588f0b2738d19b762e4b910171196
+          # renovate: datasource=docker depName=python
+          image: docker.io/library/python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
             - |
               apk add --no-cache libnatpmp && \
-              nu /scripts/qb_port_sync.nu
+              python3 /scripts/qb_port_sync.py
           env:
             - name: TZ
               value: America/New_York
