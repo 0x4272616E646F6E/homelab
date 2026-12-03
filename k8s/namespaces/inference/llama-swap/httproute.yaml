@@ -16,8 +16,13 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /comfyui
+            value: /
       filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /comfyui/
         - type: ExtensionRef
           extensionRef:
             group: gateway.nginx.org
@@ -41,3 +46,14 @@ spec:
       backendRefs:
         - name: llama-swap
           port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /comfyui
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+            statusCode: 302
