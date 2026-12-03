@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-swap
+  namespace: inference
+  labels:
+    app.kubernetes.io/name: llama-swap
+  annotations:
+    goldilocks.fairwinds.com/vpa-update-mode: "off"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llama-swap
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llama-swap
+        app.kubernetes.io/managed-by: flux
+    spec:
+      serviceAccountName: llama-swap
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: kubeswap-gc
+          image: ghcr.io/mostlygeek/llama-swap:unified-cuda13-278@sha256:95599340ee92748fc3186f1b4bbe35e37b37956cd25e1954637a4eec34545f3f
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/kubeswap
+            - gc
+            - --namespace
+            - inference
+            - --config
+            - /etc/llama-swap/config/config.yaml
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/llama-swap/config, readOnly: true }
+        - name: delete-chat-backend
+          image: ghcr.io/mostlygeek/llama-swap:unified-cuda13-278@sha256:95599340ee92748fc3186f1b4bbe35e37b37956cd25e1954637a4eec34545f3f
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/kubeswap
+            - delete
+            - --model
+            - Swift-1.5-Qwen3.8-27B
+            - --namespace
+            - inference
+            - --wait
+            - 90s
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+        - name: delete-comfyui-backend
+          image: ghcr.io/mostlygeek/llama-swap:unified-cuda13-278@sha256:95599340ee92748fc3186f1b4bbe35e37b37956cd25e1954637a4eec34545f3f
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/kubeswap
+            - delete
+            - --model
+            - comfyui_auto
+            - --namespace
+            - inference
+            - --wait
+            - 90s
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+      containers:
+        - name: llama-swap
+          image: ghcr.io/mostlygeek/llama-swap:unified-cuda13-278@sha256:95599340ee92748fc3186f1b4bbe35e37b37956cd25e1954637a4eec34545f3f
+          imagePullPolicy: IfNotPresent
+          command: ["/usr/local/bin/llama-swap"]
+          args:
+            - -config
+            - /etc/llama-swap/config/config.yaml
+            - -watch-config
+          env:
+            - { name: HOME, value: /tmp }
+            - { name: TZ, value: America/New_York }
+          ports:
+            - { containerPort: 8080, name: http }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          volumeMounts:
+            - { name: config, mountPath: /etc/llama-swap/config, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          configMap:
+            name: llama-swap-config
+        - name: tmp
+          emptyDir: {}

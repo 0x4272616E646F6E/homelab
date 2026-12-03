@@ -38,6 +38,8 @@ data:
         value: "20"
       - name: LITELLM_LOCAL_MODEL_COST_MAP
         value: "True"
+      - name: OVERRIDE_MAX_OUTPUT_TOKEN
+        value: "4096"
       - name: CLICKHOUSE_PASSWORD
         valueFrom:
           secretKeyRef:

@@ -12,9 +12,9 @@ data:
       - model_name: Swift-1.5-Qwen3.8-27B
         litellm_params:
           model: openai/Swift-1.5-Qwen3.8-27B
-          api_base: http://llamacpp-model.inference.svc.cluster.local:8000/v1
+          api_base: http://llama-swap.inference.svc.cluster.local:8080/v1
           api_key: none
-          timeout: 900
+          timeout: 1200
       - model_name: Decision-WAF-V1-0.8B
         litellm_params:
           model: openai/Decision-WAF-V1-0.8B

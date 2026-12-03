@@ -1,0 +1,55 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: llama-swap
+  namespace: inference
+  labels:
+    app.kubernetes.io/name: llama-swap
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: llama-swap
+      app.kubernetes.io/managed-by: flux
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: litellm
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ingress
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: llama-swap-backends
+  namespace: inference
+  labels:
+    app.kubernetes.io/name: llama-swap
+spec:
+  endpointSelector:
+    matchLabels:
+      llama-swap.io/managed-by: llama-swap
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: llama-swap
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "8188"
+              protocol: TCP

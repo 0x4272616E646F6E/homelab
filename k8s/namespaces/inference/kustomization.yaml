@@ -9,7 +9,7 @@ labels:
     includeSelectors: false
 resources:
   - namespace.yaml
-  - llamacpp/
+  - llama-swap/
   - llamacpp-decision-waf/
   - llamacpp-embedding/
   - llamacpp-reranker/
