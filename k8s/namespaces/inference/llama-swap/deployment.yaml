@@ -75,7 +75,7 @@ spec:
             - /usr/local/bin/kubeswap
             - delete
             - --model
-            - comfyui_auto
+            - comfyui
             - --namespace
             - inference
             - --wait

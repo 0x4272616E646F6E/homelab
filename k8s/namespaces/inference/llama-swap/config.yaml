@@ -1,6 +1,13 @@
 healthCheckTimeout: 960
 unloadTimeout: 90
 
+upstream:
+  ignorePaths:
+    - '.*\.(js|json|css|png|gif|jpg|jpeg|ico|txt)$'
+    - '^/ws(/|$)'
+    - '^/api/jobs$'
+    - '^/api/prompt$'
+
 routing:
   router:
     use: group
@@ -11,7 +18,7 @@ routing:
           exclusive: true
           members:
             - Swift-1.5-Qwen3.8-27B
-            - comfyui_auto
+            - comfyui
 
 models:
   Swift-1.5-Qwen3.8-27B:
@@ -70,9 +77,12 @@ models:
       --no-mmproj
       --no-webui
 
-  comfyui_auto:
+  comfyui:
     ttl: 0
     unlisted: true
+    concurrencyLimit: 999
+    compat:
+      ignoreWebsockets: true
     unloadTimeout: 90
     proxy: http://127.0.0.1:${PORT}
     cmdStop: kubeswap delete --model ${MODEL_ID} --namespace inference --wait 60s

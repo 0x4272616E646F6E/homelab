@@ -22,7 +22,7 @@ spec:
           urlRewrite:
             path:
               type: ReplacePrefixMatch
-              replacePrefixMatch: /comfyui/
+              replacePrefixMatch: /upstream/comfyui/
         - type: ExtensionRef
           extensionRef:
             group: gateway.nginx.org
