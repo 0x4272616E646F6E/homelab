@@ -5,16 +5,8 @@ labels:
       app.kubernetes.io/managed-by: flux
     includeSelectors: false
 resources:
-  - mutatingadmissionpolicy.yaml
-  - rbac.yaml
-  - pvc-llamacpp.yaml
-  - pvc-comfyui.yaml
+  - secrets.enc.yaml
+  - pvc.yaml
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
-  - httproute.yaml
-configMapGenerator:
-  - name: llama-swap-config
-    namespace: inference
-    files:
-      - config.yaml

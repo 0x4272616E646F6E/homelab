@@ -92,13 +92,6 @@
       "datasourceTemplate": "docker",
       "depNameTemplate": "{{depName}}",
       "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "Bump backend images in the llama-swap config (kubeswap serve --image repo:tag@digest lines)",
-      "managerFilePatterns": ["/(^|/)namespaces/inference/llama-swap/config\\.yaml$/"],
-      "matchStrings": ["--image\\s+(?<depName>[^\\s:@]+(?::\\d+)?/[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
-      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
