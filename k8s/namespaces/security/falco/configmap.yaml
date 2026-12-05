@@ -33,6 +33,13 @@ data:
               - /run/containerd/containerd.sock
     controller:
       kind: daemonset
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 3Gi
     falcoctl:
       artifact:
         install:
@@ -101,6 +108,17 @@ data:
               comps: [=, startswith]
               values:
                 - [media, qbittorrent-port-forward-sync-]
+          override:
+            exceptions: append
+
+        - rule: Disallowed K8s User
+          exceptions:
+            - name: homelab_talos_serviceaccount_controller
+              fields: [ka.user.name, ka.target.namespace, ka.target.name]
+              comps: [=, =, =]
+              values:
+                - [talos:admin, kube-system, etcd-backup]
+                - [talos:admin, kube-system, etcd-maintenance]
           override:
             exceptions: append
 

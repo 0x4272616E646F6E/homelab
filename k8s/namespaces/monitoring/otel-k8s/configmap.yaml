@@ -101,6 +101,13 @@ data:
 
     config:
       receivers:
+        hostmetrics:
+          scrapers:
+            network:
+              metrics:
+                system.network.connections:
+                  enabled: false
+
         kubeletstats:
           collection_interval: 20s
           auth_type: serviceAccount
