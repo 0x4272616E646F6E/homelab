@@ -40,7 +40,7 @@ spec:
       containers:
       - name: mem0
         # renovate: datasource=docker depName=dockette/memzero
-        image: docker.io/dockette/memzero:server-2.2.1@sha256:574522126123db24364c2cd8a6f45206ef0246ef9f9b786fd3589ef241c1f241
+        image: docker.io/dockette/memzero:server-2.2.1@sha256:e0abaf14d076a5306dbaf2525de5f3e5837739e40d30dc98c0f1737ae385fe62
         imagePullPolicy: IfNotPresent
         env:
         - { name: TZ,                          value: America/New_York }
