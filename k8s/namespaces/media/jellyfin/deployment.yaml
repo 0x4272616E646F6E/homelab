@@ -78,7 +78,7 @@ spec:
               cpu: "4000m"
               memory: "14336Mi"
               gpu.intel.com/xe: "1"
-              ephemeral-storage: "20Gi"
+              ephemeral-storage: "30Gi"
           volumeMounts:
             - name: config
               mountPath: /config
@@ -93,8 +93,7 @@ spec:
             claimName: jellyfin-config
         - name: transcodes
           emptyDir:
-            medium: Memory
-            sizeLimit: 6Gi
+            sizeLimit: 20Gi
         - name: media
           persistentVolumeClaim:
             claimName: media
