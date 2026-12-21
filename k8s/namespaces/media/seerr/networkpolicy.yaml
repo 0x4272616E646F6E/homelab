@@ -24,6 +24,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: requestrr
       authentication:
         mode: required
       toPorts:

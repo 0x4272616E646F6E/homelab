@@ -127,9 +127,6 @@ unifi_dns_records:
   - key: tdarr.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail
-  - key: wizarr.hosted.fail
-    record_type: CNAME
-    value: nginx.hosted.fail
   - key: syslog.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail

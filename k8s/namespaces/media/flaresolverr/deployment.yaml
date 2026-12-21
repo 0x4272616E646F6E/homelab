@@ -3,6 +3,13 @@ kind: Deployment
 metadata:
   name: flaresolverr
   namespace: media
+  annotations:
+    goldilocks.fairwinds.com/vpa-resource-policy: >
+      { "containerPolicies": [
+      { "containerName": "flaresolverr",
+      "minAllowed": { "cpu": "15m", "memory": "128Mi" },
+      "maxAllowed": { "cpu": "2", "memory": "1Gi" },
+      "controlledValues": "RequestsOnly" } ] }
   labels:
     app.kubernetes.io/name: flaresolverr
     app.kubernetes.io/managed-by: flux

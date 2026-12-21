@@ -4,6 +4,7 @@ metadata:
   name: llamacpp-model
   namespace: inference
   annotations:
+    goldilocks.fairwinds.com/vpa-update-mode: "off"
     goldilocks.fairwinds.com/vpa-resource-policy: >
       { "containerPolicies": [
       { "containerName": "llamacpp-model",

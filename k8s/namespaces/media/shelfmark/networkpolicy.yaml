@@ -21,12 +21,3 @@ spec:
         - ports:
             - port: "8084"
               protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: media
-      authentication:
-        mode: required
-      toPorts:
-        - ports:
-            - port: "8084"
-              protocol: TCP

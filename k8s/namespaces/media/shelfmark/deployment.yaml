@@ -102,11 +102,7 @@ spec:
             - name: config
               mountPath: /config
             - name: media
-              mountPath: /downloads
-              subPath: downloads
-            - name: media
-              mountPath: /books
-              subPath: media/books
+              mountPath: /data
             - name: log
               mountPath: /var/log/shelfmark
       volumes:

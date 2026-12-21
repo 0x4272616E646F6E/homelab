@@ -101,20 +101,18 @@ data:
     echo "=== ClamAV Cluster Scan Started: $(date) ==="
     echo "Waiting for clamd to be ready..."
     
-    CLAMD_ADDR="${CLAMD_ADDR:-127.0.0.1}"
-    CLAMD_PORT="${CLAMD_PORT:-3310}"
+    CLAMD_SOCKET="${CLAMD_SOCKET:-/run/clamav/clamd.sock}"
     cat > /tmp/clamd-local.conf <<CONF
-    TCPSocket ${CLAMD_PORT}
-    TCPAddr ${CLAMD_ADDR}
+    LocalSocket ${CLAMD_SOCKET}
     ExcludePath ^.*/pvc-.*clamav-quarantine.*
     CONF
 
     # clamd needs 1-2 min to load signatures; --ping waits rather than guessing.
     if ! clamdscan --config-file=/tmp/clamd-local.conf --ping 60:5 >/dev/null 2>&1; then
-      echo "ERROR: clamd did not become ready on ${CLAMD_ADDR}:${CLAMD_PORT}"
+      echo "ERROR: clamd did not become ready on ${CLAMD_SOCKET}"
       exit 1
     fi
-    echo "clamd is ready on ${CLAMD_ADDR}:${CLAMD_PORT}"
+    echo "clamd is ready on ${CLAMD_SOCKET}"
     
     # Scan paths
     SCAN_PATHS="${SCAN_PATHS:-/media}"
@@ -129,7 +127,7 @@ data:
     
     # Run scan
     # --multiscan: Use multiple threads
-    # --stream: Send file contents to clamd over TCP
+    # --fdpass: Pass open file descriptors to clamd over the local socket
     # --infected: Only show infected files
     # --copy: Copy infected files to quarantine (source mount is readOnly)
 
@@ -147,7 +145,7 @@ data:
     clamdscan \
       --config-file=/tmp/clamd-local.conf \
       --multiscan \
-      --stream \
+      --fdpass \
       --infected \
       --copy="$QUARANTINE_DIR" \
       --file-list="$SCAN_LIST" > "$SCAN_LOG" 2>&1 || EXIT_CODE=$?

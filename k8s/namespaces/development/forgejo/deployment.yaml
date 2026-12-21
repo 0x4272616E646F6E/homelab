@@ -46,6 +46,14 @@ spec:
               value: "1000"
             - name: USER_GID
               value: "1000"
+            - name: FORGEJO__service__DISABLE_REGISTRATION
+              value: "true"
+            - name: FORGEJO__openid__ENABLE_OPENID_SIGNUP
+              value: "false"
+            - name: FORGEJO__webhook__ALLOWED_HOST_LIST
+              value: "external,pr-agent,pr-agent.development.svc.cluster.local"
+            - name: FORGEJO__webhook__SKIP_TLS_VERIFY
+              value: "false"
           ports:
             - containerPort: 3000
               protocol: TCP

@@ -46,6 +46,9 @@ spec:
               - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: false
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/failureThreshold
+                value: 5
               - op: add
                 path: /spec/template/spec/securityContext
                 value:

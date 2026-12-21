@@ -7,8 +7,8 @@ metadata:
     goldilocks.fairwinds.com/vpa-resource-policy: >
       { "containerPolicies": [
       { "containerName": "litellm",
-      "minAllowed": { "cpu": "100m", "memory": "512Mi" },
-      "maxAllowed": { "cpu": "2", "memory": "2Gi" },
+      "minAllowed": { "cpu": "100m", "memory": "1Gi" },
+      "maxAllowed": { "cpu": "2", "memory": "3Gi" },
       "controlledValues": "RequestsOnly" } ] }
   labels:
     app.kubernetes.io/name: litellm
@@ -53,7 +53,7 @@ spec:
         - { containerPort: 4000, name: http }
         resources:
           requests: { cpu: "100m", memory: "768Mi" }
-          limits:   { cpu: "2", memory: "2Gi" }
+          limits:   { cpu: "2", memory: "3Gi" }
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

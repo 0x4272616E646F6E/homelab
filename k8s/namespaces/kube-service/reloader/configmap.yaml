@@ -27,7 +27,7 @@ data:
       reloadOnCreate: true
       reloadOnDelete: false
       syncAfterRestart: false
-      reloadStrategy: default
+      reloadStrategy: annotations
       ignoreNamespaces: ""
       namespaceSelector: ""
       resourceLabelSelector: ""

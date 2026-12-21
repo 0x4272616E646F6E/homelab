@@ -87,3 +87,11 @@ data:
                   - name: mongodb-agent
                     readinessProbe:
                       timeoutSeconds: 5
+                  - name: mongod
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 512Mi
+                      limits:
+                        cpu: "1"
+                        memory: 1Gi

@@ -3,6 +3,13 @@ kind: Deployment
 metadata:
   name: jellyfin
   namespace: media
+  annotations:
+    goldilocks.fairwinds.com/vpa-resource-policy: >
+      { "containerPolicies": [
+      { "containerName": "jellyfin",
+      "minAllowed": { "cpu": "50m", "memory": "512Mi" },
+      "maxAllowed": { "cpu": "4", "memory": "3Gi" },
+      "controlledValues": "RequestsOnly" } ] }
   labels:
     app.kubernetes.io/name: jellyfin
     app.kubernetes.io/managed-by: flux
@@ -64,6 +71,10 @@ spec:
           env:
             - name: TZ
               value: America/New_York
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
             - name: UMASK
               value: "022"
             - name: DOCKER_MODS

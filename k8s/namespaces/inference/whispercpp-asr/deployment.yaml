@@ -7,7 +7,7 @@ metadata:
     goldilocks.fairwinds.com/vpa-resource-policy: >
       { "containerPolicies": [
       { "containerName": "whispercpp-asr",
-      "minAllowed": { "cpu": "100m", "memory": "2Gi" },
+      "minAllowed": { "cpu": "100m", "memory": "512Mi" },
       "maxAllowed": { "cpu": "4", "memory": "8Gi" },
       "controlledValues": "RequestsOnly" } ] }
   labels:
@@ -90,7 +90,7 @@ spec:
         ports:
         - { containerPort: 8000, name: http }
         resources:
-          requests: { cpu: "500m", memory: "4Gi", gpu.intel.com/xe: "1", ephemeral-storage: "5Gi" }
+          requests: { cpu: "500m", memory: "1Gi", gpu.intel.com/xe: "1", ephemeral-storage: "5Gi" }
           limits:   { cpu: "4",    memory: "8Gi", gpu.intel.com/xe: "1", ephemeral-storage: "15Gi" }
         securityContext:
           runAsUser: 1000

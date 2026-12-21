@@ -88,6 +88,17 @@ spec:
         - { name: ENABLE_WEB_SEARCH,           value: "true" }
         - { name: WEB_SEARCH_ENGINE,           value: searxng }
         - { name: SEARXNG_QUERY_URL,           value: "http://searxng.inference.svc.cluster.local:8080/search?q=<query>" }
+        - { name: AUDIO_STT_ENGINE,            value: openai }
+        - { name: AUDIO_STT_OPENAI_API_BASE_URL, value: "http://litellm.inference.svc.cluster.local:4000/v1" }
+        - name: AUDIO_STT_OPENAI_API_KEY
+          valueFrom: { secretKeyRef: { name: litellm-master-key, key: master-key } }
+        - { name: AUDIO_STT_MODEL,             value: whisper-large-v3-turbo }
+        - { name: AUDIO_TTS_ENGINE,            value: openai }
+        - { name: AUDIO_TTS_OPENAI_API_BASE_URL, value: "http://litellm.inference.svc.cluster.local:4000/v1" }
+        - name: AUDIO_TTS_OPENAI_API_KEY
+          valueFrom: { secretKeyRef: { name: litellm-master-key, key: master-key } }
+        - { name: AUDIO_TTS_MODEL,             value: ZONOS3-Mini }
+        - { name: AUDIO_TTS_VOICE,             value: Savannah_en-American_F_1 }
         ports:
         - { containerPort: 8080, name: http }
         resources:

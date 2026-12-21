@@ -23,15 +23,6 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: mem0
-      authentication:
-        mode: required
-      toPorts:
-        - ports:
-            - port: "4000"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
             app.kubernetes.io/name: open-webui
       authentication:
         mode: required
@@ -44,8 +35,13 @@ spec:
             io.kubernetes.pod.namespace: development
       authentication:
         mode: required
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
+            io.kubernetes.pod.namespace: home
             app.kubernetes.io/name: homeassistant
       authentication:
         mode: required

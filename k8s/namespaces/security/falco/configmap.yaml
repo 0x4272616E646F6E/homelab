@@ -93,6 +93,12 @@ data:
               comps: [=, =, =]
               values:
                 - [system:serviceaccount:monitoring:mongodb-kubernetes-appdb, monitoring, clickstack-mongodb-config]
+            - name: homelab_talos_etcd_secrets
+              fields: [ka.user.name, ka.target.namespace, ka.target.name]
+              comps: [=, =, =]
+              values:
+                - [talos:admin, kube-system, etcd-backup]
+                - [talos:admin, kube-system, etcd-maintenance]
           override:
             exceptions: append
 
@@ -114,11 +120,11 @@ data:
         - rule: Disallowed K8s User
           exceptions:
             - name: homelab_talos_serviceaccount_controller
-              fields: [ka.user.name, ka.target.namespace, ka.target.name]
-              comps: [=, =, =]
+              fields: [ka.user.name, ka.target.name]
+              comps: [=, startswith]
               values:
-                - [talos:admin, kube-system, etcd-backup]
-                - [talos:admin, kube-system, etcd-maintenance]
+                - [talos:admin, etcd-backup]
+                - [talos:admin, etcd-maintenance]
           override:
             exceptions: append
 
@@ -129,6 +135,26 @@ data:
               comps: [=, =]
               values:
                 - [memfd:pentacle_sealed, containerd-shim]
+          override:
+            exceptions: append
+
+        - rule: PTRACE attached to process
+          exceptions:
+            - name: homelab_gvisor_runsc
+              fields: proc.exepath
+              comps: in
+              values:
+                - /usr/local/bin/runsc
+          override:
+            exceptions: append
+
+        - rule: Contact K8S API Server From Container
+          exceptions:
+            - name: homelab_mongodb_readiness_probe
+              fields: [k8s.ns.name, container.name, proc.exepath]
+              comps: [=, =, =]
+              values:
+                - [monitoring, mongodb-agent, /opt/scripts/readinessprobe]
           override:
             exceptions: append
     falco:

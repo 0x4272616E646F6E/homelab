@@ -69,15 +69,23 @@ spec:
               memory: "2048Mi"
               ephemeral-storage: "5Gi"
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /ping
               port: 7878
+              httpHeaders:
+                - name: Host
+                  value: radarr
             initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 5
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /ping
               port: 7878
+              httpHeaders:
+                - name: Host
+                  value: radarr
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 3
@@ -86,11 +94,7 @@ spec:
             - name: config
               mountPath: /config
             - name: media
-              mountPath: /media
-              subPath: media
-            - name: media
-              mountPath: /downloads
-              subPath: downloads
+              mountPath: /data
       volumes:
         - name: config
           persistentVolumeClaim:

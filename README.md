@@ -181,7 +181,6 @@ The following applications are managed through flux in this repository:
 - [**LiteLLM**](https://github.com/BerriAI/litellm)
 - [**LlamaCPP**](https://github.com/ggml-org/llama.cpp)
 - [**Local Path Provisioner**](https://github.com/rancher/local-path-provisioner)
-- [**Mem0**](https://github.com/mem0ai/mem0)
 - [**NGINX Gateway Fabric**](https://github.com/nginx/nginx-gateway-fabric/tree/main)
 - [**Nvidia Device Plugin**](https://github.com/NVIDIA/k8s-device-plugin)
 - [**NzbGet**](https://github.com/nzbgetcom/nzbget)
@@ -205,5 +204,4 @@ The following applications are managed through flux in this repository:
 - [**Tor-Browser**](https://github.com/kasmtech/workspaces-images/blob/develop/dockerfile-kasm-tor-browser)
 - [**VaultWarden**](https://github.com/dani-garcia/vaultwarden)
 - [**WhisperCPP**](https://github.com/ggml-org/whisper.cpp)
-- [**Wizarr**](https://github.com/wizarrrr/wizarr)
 </details>

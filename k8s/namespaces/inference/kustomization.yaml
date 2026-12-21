@@ -16,7 +16,6 @@ resources:
   - llamacpp-tts/
   - whispercpp-asr/
   - qdrant/
-  - mem0/
   - searxng/
   - litellm/
   - open-webui/

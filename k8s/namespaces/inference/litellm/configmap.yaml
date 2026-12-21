@@ -51,7 +51,7 @@ data:
         litellm_params:
           # whisper-server ignores the model field; one model per pod
           model: openai/whisper-large-v3-turbo
-          api_base: http://whisper-asr.inference.svc.cluster.local:8000/v1
+          api_base: http://whispercpp-asr.inference.svc.cluster.local:8000/v1
           api_key: none
           timeout: 300
         model_info:

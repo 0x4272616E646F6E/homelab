@@ -8,6 +8,8 @@ metadata:
 data:
   settings.yml: |
     use_default_settings: true
+    general:
+      contact_url: "http://searxng.inference.svc.cluster.local:8080"
     server:
       limiter: false
       image_proxy: false

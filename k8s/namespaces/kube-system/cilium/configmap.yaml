@@ -74,12 +74,10 @@ data:
         clustermeshcertgen:
           create: true
           name: clustermesh-apiserver-generate-certs
-          automount: true
           annotations: {}
         hubblecertgen:
           create: true
           name: hubble-generate-certs
-          automount: true
           annotations: {}
       terminationGracePeriodSeconds: 1
       agent: true
@@ -124,7 +122,6 @@ data:
         requests:
           cpu: 100m
           memory: 512Mi
-
       initResources: {}
       securityContext:
         privileged: false
@@ -189,8 +186,6 @@ data:
         enabled: true
         bbr: true
       nat46x64Gateway:
-        enabled: false
-      highScaleIPcache:
         enabled: false
       l2announcements:
         enabled: true
@@ -275,8 +270,6 @@ data:
       conntrackGCInterval: ""
       conntrackGCMaxInterval: ""
       crdWaitTimeout: ""
-      customCalls:
-        enabled: false
       daemon:
         runPath: "/var/run/cilium"
         configSources: ~
@@ -284,9 +277,7 @@ data:
         blockedConfigOverrides: ~
         enableSourceIPVerification: true
       devices: "eth0,wg0"
-      enableRuntimeDeviceDetection: true
       forceDeviceDetection: false
-      enableCiliumEndpointSlice: false
       ciliumEndpointSlice:
         enabled: false
         rateLimits:
@@ -353,10 +344,6 @@ data:
         enabled: true
         type: wireguard
         nodeEncryption: false
-        strictMode:
-          enabled: false
-          cidr: ""
-          allowRemoteNodeIdentities: false
         ipsec:
           keyFile: keys
           mountPath: /etc/ipsec
@@ -376,7 +363,6 @@ data:
       endpointLockdownOnMapOverflow: false
       eni:
         enabled: false
-        updateEC2AdapterLimitViaAPI: true
         awsReleaseExcessIPs: false
         awsEnablePrefixDelegation: false
         ec2APIEndpoint: ""
@@ -387,8 +373,6 @@ data:
         subnetIDsFilter: []
         subnetTagsFilter: []
         instanceTagsFilter: []
-      externalIPs:
-        enabled: true
       gke:
         enabled: false
       healthChecking: true
@@ -396,27 +380,15 @@ data:
       healthCheckICMPFailureThreshold: 3
       hostFirewall:
         enabled: false
-      hostPort:
-        enabled: false
       socketLB:
         enabled: true
         hostNamespaceOnly: true
       certgen:
-        generateCA: true
-        image:
-          override: ~
-          repository: "quay.io/cilium/certgen"
-          pullPolicy: "IfNotPresent"
-        ttlSecondsAfterFinished: 1800
         podLabels: {}
         annotations:
           job: {}
           cronJob: {}
         nodeSelector: {}
-        priorityClassName: ""
-        tolerations: []
-        extraVolumes: []
-        extraVolumeMounts: []
         affinity: {}
       hubble:
         enabled: true
@@ -818,8 +790,6 @@ data:
         enabled: ~
         baseID: 0
         log:
-          format: "[%Y-%m-%d %T.%e][%t][%l][%n] [%g:%#] %v"
-          format_json: null
           path: ""
           defaultLevel: ~
           accessLogBufferSize: 4096
@@ -935,7 +905,6 @@ data:
           hard:
             pods: "15"
       sleepAfterInit: false
-      svcSourceRangeCheck: true
       synchronizeK8sNodes: true
       tls:
         secretsBackend: ~
@@ -1098,12 +1067,6 @@ data:
               - SYS_CHROOT
               - SYS_PTRACE
         bootstrapFile: "/tmp/cilium-bootstrap.d/cilium-bootstrap-time"
-        startup:
-          preScript: ""
-          postScript: ""
-        prestop:
-          preScript: ""
-          postScript: ""
       preflight:
         enabled: false
         image:
@@ -1113,8 +1076,6 @@ data:
           useDigest: false
           pullPolicy: "IfNotPresent"
         priorityClassName: ""
-        updateStrategy:
-          type: RollingUpdate
         extraEnv: []
         extraVolumes: []
         extraVolumeMounts: []
@@ -1142,7 +1103,6 @@ data:
           initialDelaySeconds: 5
           periodSeconds: 5
         securityContext: {}
-        tofqdnsPreCache: ""
         terminationGracePeriodSeconds: 1
         validateCNPs: true
       enableCriticalPriorityClass: true
@@ -1292,8 +1252,6 @@ data:
                 interval: "10s"
                 relabelings: ~
                 metricRelabelings: ~
-      externalWorkloads:
-        enabled: false
       cgroup:
         autoMount:
           enabled: false
@@ -1301,7 +1259,6 @@ data:
         hostRoot: /sys/fs/cgroup
       sysctlfix:
         enabled: true
-      enableK8sTerminatingEndpoint: true
       agentNotReadyTaintKey: "node.cilium.io/agent-not-ready"
       dnsProxy:
         socketLingerTimeout: 10
@@ -1323,7 +1280,6 @@ data:
         rotatedIdentitiesQueueSize: 1024
         gcInterval: "5m0s"
         mutual:
-          enabled: true
           port: 4250
           connectTimeout: 5s
           spire:
@@ -1445,5 +1401,4 @@ data:
             adminSocketPath: /run/spire/sockets/server/api.sock
             agentSocketPath: /run/spire/sockets/agent/agent.sock
             connectionTimeout: 30s
-      enableInternalTrafficPolicy: true
       enableLBIPAM: true

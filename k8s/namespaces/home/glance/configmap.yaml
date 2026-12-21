@@ -52,8 +52,6 @@ data:
                         url: https://unas.hosted.fail/
                       - title: Unifi
                         url: https://unifi.hosted.fail/
-                      - title: Wizarr
-                        url: https://wizarr.hosted.fail/
           - size: full
             widgets:
               - type: rss
