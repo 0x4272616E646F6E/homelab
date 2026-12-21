@@ -97,7 +97,7 @@ spec:
                   value: prowlarr
             initialDelaySeconds: 15
             periodSeconds: 10
-            timeoutSeconds: 3
+            timeoutSeconds: 5
             failureThreshold: 3
           volumeMounts:
             - name: config

@@ -8,6 +8,8 @@ data:
     driver:
       enabled: true
       kind: modern_ebpf
+      modernEbpf:
+        bufSizePreset: 6
     collectors:
       enabled: true
       kubernetes:
@@ -125,6 +127,11 @@ data:
               values:
                 - [talos:admin, etcd-backup]
                 - [talos:admin, etcd-maintenance]
+            - name: homelab_talos_secret_list_watch
+              fields: [ka.user.name, ka.target.resource, ka.verb]
+              comps: [=, =, in]
+              values:
+                - [talos:admin, secrets, [list, watch]]
           override:
             exceptions: append
 
