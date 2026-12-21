@@ -76,9 +76,9 @@ spec:
                   name: pr-agent-secrets
                   key: LITELLM_API_KEY
             - name: CONFIG__MODEL
-              value: "openai/Swift-1.5-Qwen3.8-27B"
+              value: "openai/Muse-Glimmer-1.5-30B"
             - name: CONFIG__FALLBACK_MODELS
-              value: "openai/Swift-1.5-Qwen3.8-27B"
+              value: "openai/Muse-Glimmer-1.5-30B"
             - name: CONFIG__CUSTOM_MODEL_MAX_TOKENS
               value: "131072"
           resources:

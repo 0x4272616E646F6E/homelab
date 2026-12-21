@@ -37,21 +37,21 @@ spec:
       containers:
       - name: llamacpp-model
         # renovate: datasource=docker depName=ghcr.io/ggml-org/llama.cpp
-        image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:f46a7938f84a62f7c2eba2dfc985d921cb54fb3ec7b4e729cec2cee2cbace609
+        image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:8ea427ae20c168110d9c6cbbcb0bc9f0d4578ca9223d402906aa1910103e69e5
         imagePullPolicy: IfNotPresent
         args:
           - --hf-repo
-          - ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF
+          - AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q8_0
           - --hf-file
-          - Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf
+          - Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf
           - --alias
-          - Swift-1.5-Qwen3.8-27B
+          - Muse-Glimmer-1.5-30B
           - --port
           - "8000"
           - --n-gpu-layers
           - "99"
           - --ctx-size
-          - "131072"
+          - "393216"
           - --flash-attn
           - "on"
           - --cache-type-k
@@ -59,15 +59,14 @@ spec:
           - --cache-type-v
           - q8_0
           - --parallel
-          - "2"
-          - --kv-unified
+          - "3"
           - --jinja
           - --temp
           - "1.0"
           - --top-p
           - "0.95"
           - --top-k
-          - "20"
+          - "64"
           - --min-p
           - "0.0"
           - --presence-penalty
@@ -75,13 +74,13 @@ spec:
           - --repeat-penalty
           - "1.0"
           - --spec-type
-          - draft-mtp
+          - draft-dflash2
           - --spec-draft-n-max
-          - "3"
-          - --spec-draft-type-k
-          - q8_0
-          - --spec-draft-type-v
-          - q8_0
+          - "15"
+          - --spec-draft-sampling
+          - probabilistic
+          - --spec-draft-ngl
+          - all
           - --threads
           - "4"
           - --no-mmproj

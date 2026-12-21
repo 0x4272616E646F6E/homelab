@@ -9,9 +9,9 @@ metadata:
 data:
   config.yaml: |
     model_list:
-      - model_name: Swift-1.5-Qwen3.8-27B
+      - model_name: Muse-Glimmer-1.5-30B
         litellm_params:
-          model: openai/Swift-1.5-Qwen3.8-27B
+          model: openai/Muse-Glimmer-1.5-30B
           api_base: http://llamacpp-model.inference.svc.cluster.local:8000/v1
           api_key: none
           timeout: 900

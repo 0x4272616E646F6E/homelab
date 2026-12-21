@@ -50,7 +50,7 @@ data:
 
     modelList:
       local:
-        model: openai/Swift-1.5-Qwen3.8-27B
+        model: openai/Muse-Glimmer-1.5-30B
         api_base: "{{ env.OPENAI_API_BASE }}"
         api_key: "{{ env.OPENAI_API_KEY }}"
         temperature: 1
