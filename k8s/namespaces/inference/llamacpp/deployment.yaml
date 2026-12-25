@@ -60,7 +60,7 @@ spec:
           - --cache-type-v
           - q8_0
           - --parallel
-          - "3"
+          - "4"
           - --jinja
           - --temp
           - "1.0"
