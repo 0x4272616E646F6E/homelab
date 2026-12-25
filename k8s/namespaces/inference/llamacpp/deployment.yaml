@@ -95,7 +95,6 @@ spec:
         - { name: HUGGINGFACE_HUB_CACHE, value: /models/.cache/huggingface }
         - { name: CUDA_VISIBLE_DEVICES,  value: "0" }
         - { name: LLAMA_ARG_HOST,        value: "0.0.0.0" }
-        - { name: GGML_CUDA_DISABLE_GRAPHS, value: "1" }
         ports:
         - { containerPort: 8000, name: http }
         resources:
