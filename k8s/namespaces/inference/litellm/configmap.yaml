@@ -64,8 +64,10 @@ data:
     litellm_settings:
       drop_params: true
       telemetry: false
+      callbacks: sampling_policy.proxy_handler_instance
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
+      cancel_on_disconnect: true
       # decision-waf's jev backend calls llama-server's native /v1/systemone,
       # which isn't an OpenAI route, so forward it as-is behind the master key.
       pass_through_endpoints:
@@ -73,3 +75,36 @@ data:
           target: http://llamacpp-decision-waf.inference.svc.cluster.local:8000/v1/systemone
           auth: true
           timeout: 10
+  sampling_policy.py: |
+    from litellm.integrations.custom_logger import CustomLogger
+
+    POLICIES = {
+        "Muse-Glimmer-1.5-30B": {
+            "force": {"temperature": 1.0, "top_p": 0.95},
+            "max_output": 32768,
+            "default_reasoning_effort": "high",
+        },
+    }
+    TOKEN_KEYS = ("max_tokens", "max_completion_tokens", "max_output_tokens")
+
+
+    class SamplingPolicy(CustomLogger):
+        async def async_pre_call_hook(self, user_api_key_dict, cache, data, call_type):
+            policy = POLICIES.get(data.get("model"))
+            if policy is None:
+                return data
+            data.update(policy["force"])
+            token_key = "max_output_tokens" if "responses" in call_type else "max_tokens"
+            requested = [data.pop(k) for k in TOKEN_KEYS if data.get(k) is not None]
+            limit = policy["max_output"]
+            data[token_key] = min([limit, *[r for r in requested if isinstance(r, int) and r > 0]])
+            if "responses" in call_type:
+                reasoning = data.get("reasoning") or {}
+                if not reasoning.get("effort"):
+                    data["reasoning"] = {**reasoning, "effort": policy["default_reasoning_effort"]}
+            elif not data.get("reasoning_effort"):
+                data["reasoning_effort"] = policy["default_reasoning_effort"]
+            return data
+
+
+    proxy_handler_instance = SamplingPolicy()
