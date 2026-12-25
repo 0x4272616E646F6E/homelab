@@ -51,7 +51,8 @@ spec:
           - --n-gpu-layers
           - "99"
           - --ctx-size
-          - "393216"
+          - "589824"
+          - --kv-unified
           - --flash-attn
           - "on"
           - --cache-type-k
