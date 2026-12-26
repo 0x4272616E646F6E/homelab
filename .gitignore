@@ -2,7 +2,10 @@
 .vscode/
 .continue/
 .github/instructions/
+.github/copilot-instructions.md
 .omc/
+.agents/
+GEMINI.md
 
 # Ignore MacOS-specific files
 .DS_Store
