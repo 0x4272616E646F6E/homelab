@@ -67,6 +67,15 @@ spec:
               name: clickstack-otel-collector
             patch: |
               - op: add
+                path: /spec/template/spec/containers/0/startupProbe
+                value:
+                  httpGet:
+                    path: /
+                    port: 13133
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+              - op: add
                 path: /spec/template/spec/runtimeClassName
                 value: gvisor
               - op: add

@@ -1,4 +1,3 @@
-# checkov:skip=CKV_K8S_22: Requires a writable filesystem (s6-overlay and app runtime)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,8 +6,6 @@ metadata:
   labels:
     app.kubernetes.io/name: prowlarr
     app.kubernetes.io/managed-by: flux
-  annotations:
-    checkov.io/skip1: CKV_K8S_22=Requires a writable filesystem (s6-overlay and app runtime)
 spec:
   replicas: 1
   strategy:
@@ -21,8 +18,6 @@ spec:
       labels:
         app.kubernetes.io/name: prowlarr
         app.kubernetes.io/managed-by: flux
-      annotations:
-        checkov.io/skip1: CKV_K8S_22=Requires a writable filesystem (s6-overlay and app runtime)
     spec:
       runtimeClassName: gvisor
       securityContext:
@@ -86,7 +81,7 @@ spec:
                   value: prowlarr
             initialDelaySeconds: 60
             periodSeconds: 30
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 5
           readinessProbe:
             httpGet:
@@ -97,7 +92,7 @@ spec:
                   value: prowlarr
             initialDelaySeconds: 15
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 3
           volumeMounts:
             - name: config

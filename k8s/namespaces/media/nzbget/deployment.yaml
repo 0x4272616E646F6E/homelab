@@ -57,9 +57,25 @@ spec:
               cd /init
               chown 1000:1000 . downloads downloads/complete downloads/incomplete media media/movies media/tvshows media/leaving-soon
               chmod 775 . downloads downloads/complete downloads/incomplete media media/movies media/tvshows media/leaving-soon
-              find /init \( ! -user 1000 -o ! -group 1000 \) -exec chown 1000:1000 {} +
           securityContext:
             runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+              ephemeral-storage: "100Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+              ephemeral-storage: "256Mi"
           volumeMounts:
             - name: media
               mountPath: /init

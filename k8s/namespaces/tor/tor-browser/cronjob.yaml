@@ -34,8 +34,10 @@ kind: CronJob
 metadata:
   name: tor-browser-restart
   namespace: tor
+  labels:
+    app.kubernetes.io/name: tor-browser-restart
+    app.kubernetes.io/managed-by: flux
 spec:
-  # Run daily at 7:00 AM UTC (3:00 AM EDT & 4:00 AM EST)
   schedule: "0 3 * * *"
   timeZone: America/New_York
   concurrencyPolicy: Forbid
@@ -45,6 +47,10 @@ spec:
     spec:
       ttlSecondsAfterFinished: 3600
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: tor-browser-restart
+            app.kubernetes.io/managed-by: flux
         spec:
           runtimeClassName: gvisor
           serviceAccountName: tor-browser-restart
@@ -64,6 +70,15 @@ spec:
                   value: America/New_York
                 - name: HOME
                   value: /tmp
+              resources:
+                requests:
+                  cpu: "10m"
+                  memory: "64Mi"
+                  ephemeral-storage: "64Mi"
+                limits:
+                  cpu: "200m"
+                  memory: "256Mi"
+                  ephemeral-storage: "256Mi"
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

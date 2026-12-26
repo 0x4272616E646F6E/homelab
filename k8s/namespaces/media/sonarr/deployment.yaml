@@ -66,6 +66,17 @@ spec:
               cpu: "2000m"
               memory: "2048Mi"
               ephemeral-storage: "5Gi"
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: 8989
+              httpHeaders:
+                - name: Host
+                  value: sonarr
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 18
           livenessProbe:
             httpGet:
               path: /ping
@@ -75,7 +86,7 @@ spec:
                   value: sonarr
             initialDelaySeconds: 30
             periodSeconds: 30
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 5
           readinessProbe:
             httpGet:
@@ -86,7 +97,7 @@ spec:
                   value: sonarr
             initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 3
           volumeMounts:
             - name: config

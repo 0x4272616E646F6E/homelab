@@ -31,6 +31,9 @@ spec:
     spec:
       runtimeClassName: gvisor
       automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: fix-permissions
           image: docker.io/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
@@ -47,9 +50,26 @@ spec:
           volumeMounts:
             - name: clamav-data
               mountPath: /var/lib/clamav
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+              ephemeral-storage: "100Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+              ephemeral-storage: "256Mi"
           securityContext:
             runAsUser: 0
             runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
         - name: init-db
           # renovate: datasource=docker depName=clamav/clamav
           image: docker.io/clamav/clamav:1.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
@@ -85,6 +105,14 @@ spec:
               cpu: "2000m"
               memory: "2Gi"
               ephemeral-storage: "5Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 100
+            runAsGroup: 101
+            capabilities:
+              drop:
+                - ALL
       containers:
         - name: clamd
           # renovate: datasource=docker depName=clamav/clamav

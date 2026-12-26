@@ -28,9 +28,28 @@ spec:
         - name: redbot
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
           # renovate: datasource=docker depName=docker.io/phasecorex/red-discordbot
           image: docker.io/phasecorex/red-discordbot:core@sha256:693cac07c2334462de77d063b0a0dd5ad2e784deb9827f994d1c1d0c254f667b
           imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - grep -qa '[r]edbot' /proc/[0-9]*/cmdline
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"

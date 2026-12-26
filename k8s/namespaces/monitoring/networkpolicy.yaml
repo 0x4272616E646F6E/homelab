@@ -27,6 +27,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: ingress
+      authentication:
+        mode: required
       toPorts:
         - ports:
             - port: "3000"

@@ -8,7 +8,7 @@ metadata:
       { "containerPolicies": [
       { "containerName": "flaresolverr",
       "minAllowed": { "cpu": "15m", "memory": "128Mi" },
-      "maxAllowed": { "cpu": "2", "memory": "1Gi" },
+      "maxAllowed": { "cpu": "2", "memory": "2Gi" },
       "controlledValues": "RequestsOnly" } ] }
   labels:
     app.kubernetes.io/name: flaresolverr
@@ -59,6 +59,8 @@ spec:
           env:
             - name: TZ
               value: America/New_York
+            - name: DISABLE_MEDIA
+              value: "true"
           ports:
             - containerPort: 8191
               protocol: TCP
@@ -69,7 +71,7 @@ spec:
               ephemeral-storage: "1Gi"
             limits:
               cpu: "2000m"
-              memory: "2048Mi"
+              memory: "4Gi"
               ephemeral-storage: "5Gi"
           livenessProbe:
             tcpSocket:

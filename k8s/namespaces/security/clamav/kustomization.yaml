@@ -5,5 +5,6 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - service.yaml
+  - networkpolicy.yaml
   - freshclam-cronjob.yaml
   - scanner-cronjob.yaml

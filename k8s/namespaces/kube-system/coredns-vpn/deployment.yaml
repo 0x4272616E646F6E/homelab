@@ -26,6 +26,9 @@ spec:
     spec:
       serviceAccountName: coredns-vpn
       priorityClassName: system-cluster-critical
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -59,6 +62,12 @@ spec:
               protocol: TCP
             - containerPort: 9153
               name: metrics
+              protocol: TCP
+            - containerPort: 8080
+              name: health
+              protocol: TCP
+            - containerPort: 8181
+              name: ready
               protocol: TCP
           resources:
             requests:

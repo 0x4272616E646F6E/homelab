@@ -26,6 +26,9 @@ spec:
           automountServiceAccountToken: false
           restartPolicy: OnFailure
           priorityClassName: homelab-low
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: freshclam
               # renovate: datasource=docker depName=clamav/clamav
@@ -40,7 +43,7 @@ spec:
                 - |
                   set -e
                   echo "=== FreshClam Update Started: $(date) ==="
-                  freshclam --config-file=/etc/clamav/freshclam.conf --daemon-notify=/etc/clamav/clamd.conf
+                  freshclam --config-file=/etc/clamav/freshclam.conf --daemon-notify=/etc/clamav/clamd-notify.conf
                   echo "=== FreshClam Update Completed: $(date) ==="
               volumeMounts:
                 - name: clamav-data
@@ -49,8 +52,8 @@ spec:
                   mountPath: /etc/clamav/freshclam.conf
                   subPath: freshclam.conf
                 - name: config
-                  mountPath: /etc/clamav/clamd.conf
-                  subPath: clamd.conf
+                  mountPath: /etc/clamav/clamd-notify.conf
+                  subPath: clamd-notify.conf
               resources:
                 requests:
                   cpu: "500m"

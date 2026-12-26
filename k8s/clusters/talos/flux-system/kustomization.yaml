@@ -22,6 +22,15 @@ patches:
     - op: add
       path: /spec/revisionHistoryLimit
       value: 2
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --leader-election-lease-duration=60s
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --leader-election-renew-deadline=50s
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --leader-election-retry-period=5s
 - target:
     kind: Deployment
     name: kustomize-controller

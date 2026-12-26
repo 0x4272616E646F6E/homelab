@@ -64,12 +64,17 @@ spec:
               cd /init
               chown 1000:1000 . downloads downloads/complete downloads/incomplete media media/movies media/tvshows
               chmod 775 . downloads downloads/complete downloads/incomplete media media/movies media/tvshows
-              find /init \( ! -user 1000 -o ! -group 1000 \) -exec chown 1000:1000 {} +
-              # Remove stale lockfile/IPC socket
               rm -f /config/qBittorrent/lockfile /config/qBittorrent/ipc-socket
           securityContext:
             runAsUser: 0
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
           resources:
             requests:
               cpu: "100m"
@@ -172,6 +177,23 @@ spec:
           securityContext:
             runAsUser: 0
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+          livenessProbe:
+            exec:
+              command:
+                - pgrep
+                - -f
+                - qb_port_sync.py
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"

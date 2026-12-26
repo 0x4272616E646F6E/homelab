@@ -34,6 +34,9 @@ spec:
           automountServiceAccountToken: false
           restartPolicy: Never
           priorityClassName: homelab-low
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
           initContainers:
             - name: clamd
               restartPolicy: Always
