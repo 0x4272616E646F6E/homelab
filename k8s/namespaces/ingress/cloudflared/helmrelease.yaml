@@ -65,6 +65,15 @@ spec:
                   capabilities:
                     drop:
                       - ALL
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests:
+                    cpu: 50m
+                    memory: 128Mi
+                  limits:
+                    cpu: 500m
+                    memory: 512Mi
   valuesFrom:
   - kind: ConfigMap
     name: cloudflared-config-map
