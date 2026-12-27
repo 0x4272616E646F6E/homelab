@@ -48,7 +48,7 @@ jobs:
           else
             # CRDs-catalog covers Flux/cert-manager/etc; -ignore-missing-schemas
             # kept as fallback for CRDs absent from the catalog
-            kubeconform -summary -strict -ignore-missing-schemas -kubernetes-version 1.36.3 \
+            kubeconform -summary -strict -ignore-missing-schemas -kubernetes-version 1.36.8 \
               -schema-location default \
               -schema-location 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/{{.NormalizedKubernetesVersion}}-standalone/{{.ResourceKind}}.json' \
               -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \

@@ -9,7 +9,7 @@ machine:
     key: ""
   certSANs: []
   kubelet:
-    image: ghcr.io/siderolabs/kubelet:v1.36.3
+    image: ghcr.io/siderolabs/kubelet:v1.36.8
     extraArgs:
       address: 10.0.0.250
       container-log-max-files: "3"
@@ -192,7 +192,7 @@ cluster:
   serviceAccount:
     key: ""
   apiServer:
-    image: registry.k8s.io/kube-apiserver:v1.36.3
+    image: registry.k8s.io/kube-apiserver:v1.36.8
     extraArgs:
       audit-webhook-config-file: /etc/kubernetes/audit-webhook/webhook.yaml
       audit-webhook-mode: batch
@@ -287,7 +287,7 @@ cluster:
                 - ingresses
         - level: Metadata
   controllerManager:
-    image: registry.k8s.io/kube-controller-manager:v1.36.3
+    image: registry.k8s.io/kube-controller-manager:v1.36.8
     extraArgs:
       concurrent-deployment-syncs: "3"
       concurrent-replicaset-syncs: "3"
@@ -302,7 +302,7 @@ cluster:
   proxy:
     disabled: true
   scheduler:
-    image: registry.k8s.io/kube-scheduler:v1.36.3
+    image: registry.k8s.io/kube-scheduler:v1.36.8
     extraArgs:
       kube-api-burst: "40"
       kube-api-qps: "20"

@@ -98,7 +98,7 @@ The Talos installer image is used to bootstrap and install the Talos operating s
 ```
 
 - **Image Source**: The image is hosted on `factory.talos.dev`, which is the official Talos image repository.
-- **Version**: `v1.14.9` (Kubernetes v1.36.3, kernel 6.18.70-talos).
+- **Version**: `v1.14.9` (Kubernetes v1.36.8, kernel 6.18.70-talos).
 - **Extensions**: gasket-driver, gvisor, mei, nvidia-container-toolkit-production,
   nvidia-open-gpu-kernel-modules-production, qemu-guest-agent, util-linux-tools, xe
   (`docs/schematic.yaml`; the image hash is the schematic ID, and it depends on the list order). `mei` provides the Intel MEI GSC drivers the
@@ -216,7 +216,7 @@ survives reboots but not a wipe.
 | Item | terraform | live | If applied |
 |---|---|---|---|
 | `machine.files` webhook.yaml | **absent** | present | kube-apiserver fails to start |
-| `kubernetes_version` | `v1.35.0` | v1.36.3 | **k8s downgrade — unsupported** |
+| `kubernetes_version` | `v1.35.0` | v1.36.8 | **k8s downgrade — unsupported** |
 | installer image | `installer/` (metal) | `nocloud-installer/` | wrong platform variant |
 | `machine.disks` `/dev/sdb` | present | removed | reintroduces reformat-hazard config |
 | `ExistingVolumeConfig` + `mount.secure: false` | absent | present | volume remounts `noexec`, redbot breaks |
