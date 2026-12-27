@@ -221,7 +221,7 @@
           "alias": "failures"
         }
       ],
-      "where": "(ResourceAttributes['k8s.namespace.name'] = 'security' AND ((ResourceAttributes['k8s.container.name'] = 'scanner' AND Body LIKE '%RESULT: clamdscan error%') OR (ResourceAttributes['k8s.container.name'] = 'freshclam' AND (Body LIKE '%Clamd was NOT notified%' OR Body LIKE '%FreshClam update error%')))) OR (Body LIKE '%clamav-scanner%' AND Body LIKE '%DeadlineExceeded%')",
+      "where": "ResourceAttributes['k8s.namespace.name'] = 'security' AND ((ResourceAttributes['k8s.container.name'] = 'scanner' AND Body LIKE '%RESULT: clamdscan error%') OR (ResourceAttributes['k8s.container.name'] = 'freshclam' AND (Body LIKE '%Clamd was NOT notified%' OR Body LIKE '%FreshClam update error%')) OR (LogAttributes['k8s.resource.name'] = 'events' AND Body LIKE '%clamav-scanner%' AND Body LIKE '%DeadlineExceeded%'))",
       "whereLanguage": "sql"
     }
   }
