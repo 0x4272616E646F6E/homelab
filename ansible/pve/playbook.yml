@@ -289,7 +289,10 @@
               '--force 1' if acme_force_renew else ''
             ] | reject('equalto', '') | join(' ') }}"
           register: _acme_order_result
-          failed_when: _acme_order_result.rc != 0 and 'does not expire within the next 30 days' not in (_acme_order_result.stderr | default(''))
+          failed_when: >-
+            _acme_order_result.rc != 0
+            and 'does not expire within the next 30 days' not in (_acme_order_result.stderr | default(''))
+            and 'not yet due for renewal' not in (_acme_order_result.stderr | default(''))
           changed_when: _acme_order_result.rc == 0
           when: not ansible_check_mode
 
@@ -415,7 +418,6 @@
         - /etc/apt/sources.list.d/proxmox.sources
         - /etc/apt/sources.list.d/pve-enterprise.sources
         - /etc/apt/sources.list.d/pve-enterprise.list
-        - /etc/apt/sources.list.d/pve-no-subscription.list
         - /etc/apt/sources.list.d/ceph.sources
 
     - name: Add Proxmox no-subscription repository
@@ -462,6 +464,13 @@
       when: gpu_passthrough_enabled
       notify: Update initramfs
 
+    - name: Remove legacy standalone vfio.conf to avoid conflicting vfio-pci ids
+      ansible.builtin.file:
+        path: /etc/modprobe.d/vfio.conf
+        state: absent
+      when: gpu_passthrough_enabled
+      notify: Update initramfs
+
     - name: Ensure VFIO modules load at boot
       ansible.builtin.lineinfile:
         path: /etc/modules
@@ -497,7 +506,7 @@
             - _pve_nag_patched.rc == 1
           ansible.builtin.replace:
             path: /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
-            regexp: "checked_command: function\\(orig_cmd\\)"
+            regexp: "checked_command: function\\s*\\(orig_cmd\\)"
             replace: "checked_command: function(orig_cmd) { orig_cmd(); return; }, _unused_checked_command: function(orig_cmd)"
           notify: Restart pveproxy
 
@@ -743,6 +752,12 @@
             mode: '0644'
           notify: Update initramfs
 
+        - name: Remove legacy standalone zfs.conf so 99-zfs-tuning.conf is authoritative
+          ansible.builtin.file:
+            path: /etc/modprobe.d/zfs.conf
+            state: absent
+          notify: Update initramfs
+
         - name: Notify user that ZFS tuning requires reboot
           ansible.builtin.debug:
             msg: "ZFS tuning parameters deployed. A reboot (or ZFS module reload) is required for changes to take effect."
@@ -770,8 +785,8 @@
           ansible.builtin.file:
             path: /var/log/clamav
             state: directory
-            owner: root
-            group: root
+            owner: clamav
+            group: adm
             mode: '0755'
 
         - name: Ensure freshclam notifies clamd after updates

@@ -11,7 +11,7 @@ machine:
   kubelet:
     image: ghcr.io/siderolabs/kubelet:v1.36.3
     extraArgs:
-      address: 0.0.0.0
+      address: 10.0.0.250
       container-log-max-files: "3"
       container-log-max-size: 10Mi
       event-qps: "0"
@@ -40,10 +40,8 @@ machine:
           - rw
     extraConfig:
       evictionHard:
-        memory.available: 500Mi
+        memory.available: 2Gi
         nodefs.available: 10%
-      featureGates:
-        UserNamespacesSupport: true
       imageGCHighThresholdPercent: 70
       imageGCLowThresholdPercent: 50
       imageMinimumGCAge: 2m0s
@@ -86,7 +84,7 @@ machine:
                 - ::/0
   install:
     disk: /dev/sda
-    image: factory.talos.dev/nocloud-installer/875adc3eabefbedfbf479c627ecb5ce8355fcea668fb7859d5dcc3630af0fdcd:v1.14.6
+    image: factory.talos.dev/nocloud-installer/34a23ff1ff5e4167b3687abbb1676b8e11bdbf160db5b1bca88cadac05b00112:v1.14.9
     wipe: null
   files:
     - content: |
@@ -113,8 +111,9 @@ machine:
       - time.cloudflare.com
   sysctls:
     fs.inotify.max_user_instances: "8192"
+    kernel.task_delayacct: "1"
     net.core.bpf_jit_harden: "1"
-    net.core.rmem_max: "2500000"
+    net.core.rmem_max: "16777216"
     net.core.somaxconn: "65535"
     net.core.wmem_max: "16777216"
     net.ipv4.conf.all.arp_announce: "2"
@@ -141,11 +140,6 @@ machine:
   sysfs:
     block.sda.queue.scheduler: mq-deadline
     block.sdb.queue.scheduler: mq-deadline
-  registries:
-    mirrors:
-      ghcr.io:
-        endpoints:
-          - https://ghcr.io
   features:
     rbac: true
     stableHostname: true
@@ -164,23 +158,12 @@ machine:
   kernel:
     modules:
       - name: apex
-      - name: br_netfilter
-        parameters:
-          - nf_conntrack_max=131072
-      - name: nf_conntrack
-      - name: nf_nat
-      - name: xt_conntrack
-      - name: dm_mod
       - name: drm
       - name: gasket
-      - name: nbd
       - name: nvidia
       - name: nvidia_uvm
       - name: nvidia_drm
       - name: nvidia_modeset
-      - name: tun
-      - name: uio_pci_generic
-      - name: vfio_pci
   nodeLabels:
     node.kubernetes.io/exclude-from-external-load-balancers: ""
 cluster:
@@ -215,11 +198,7 @@ cluster:
       audit-webhook-mode: batch
       default-not-ready-toleration-seconds: "300"
       default-unreachable-toleration-seconds: "300"
-      feature-gates: UserNamespacesSupport=true
-      max-mutating-requests-inflight: "25"
-      max-requests-inflight: "50"
       shutdown-delay-duration: 0s
-      watch-cache-sizes: events#100,pods#1000
     extraVolumes:
       - hostPath: /var/lib/kube-apiserver-audit
         mountPath: /etc/kubernetes/audit-webhook
@@ -315,9 +294,9 @@ cluster:
       concurrent-statefulset-syncs: "3"
       kube-api-burst: "50"
       kube-api-qps: "30"
-      leader-elect-lease-duration: 30s
-      leader-elect-renew-deadline: 20s
-      leader-elect-retry-period: 4s
+      leader-elect-lease-duration: 60s
+      leader-elect-renew-deadline: 50s
+      leader-elect-retry-period: 5s
       node-monitor-grace-period: 60s
       terminated-pod-gc-threshold: "20"
   proxy:
@@ -327,9 +306,9 @@ cluster:
     extraArgs:
       kube-api-burst: "40"
       kube-api-qps: "20"
-      leader-elect-lease-duration: 30s
-      leader-elect-renew-deadline: 20s
-      leader-elect-retry-period: 4s
+      leader-elect-lease-duration: 60s
+      leader-elect-renew-deadline: 50s
+      leader-elect-retry-period: 5s
   discovery:
     enabled: false
     registries:
@@ -343,11 +322,10 @@ cluster:
     extraArgs:
       auto-compaction-mode: periodic
       auto-compaction-retention: 1h
-      backend-batch-interval: 100ms
       backend-batch-limit: "10000"
-      election-timeout: "40000"
-      heartbeat-interval: "1000"
-      listen-metrics-urls: http://0.0.0.0:2381
+      election-timeout: "5000"
+      heartbeat-interval: "500"
+      listen-metrics-urls: http://127.0.0.1:2381
       log-level: warn
       max-request-bytes: "10485760"
       quota-backend-bytes: "8589934592"
@@ -360,6 +338,7 @@ discovery:
   volumeSelector:
     match: volume.partition_uuid == "b016c77d-0183-485e-8f82-9de0c73c33df"
 mount:
+  disableAccessTime: true
   secure: false
 ---
 apiVersion: v1alpha1
@@ -426,3 +405,19 @@ ingress:
   - subnet: 10.0.0.0/8
   - subnet: 172.16.0.0/12
   - subnet: 192.168.0.0/16
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+mount:
+  disableAccessTime: true
+  secure: false
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: WatchdogTimerConfig
+device: /dev/watchdog0
+timeout: 5m0s

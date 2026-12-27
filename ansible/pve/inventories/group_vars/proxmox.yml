@@ -125,16 +125,16 @@ gpu_blacklist_modules:
   - amdgpu
   - i915
   - xe
-gpu_force_probe_options:
-  - module: i915
-    device_id: "56a6"
-  - module: xe
-    device_id: "56a6"
+gpu_force_probe_options: []
 enable_iommu: true
 iommu_vendor: 'auto'
 iommu_extra_options: ""
 vfio_pci_ids:
-  - "8086:56a6"    # Intel Arc A-Series GPU
+  - "10de:2c33"    # NVIDIA RTX PRO 4000 Blackwell SFF
+  - "10de:22e9"    # NVIDIA GB203 High Definition Audio
+  - "1ac1:089a"    # Google Coral Edge TPU
+  - "8086:e212"    # Intel Arc Pro B50 (Battlemage G21)
+  - "8086:e2f7"    # Intel Battlemage Audio
 vfio_modules:
   - vfio
   - vfio_iommu_type1
@@ -202,7 +202,7 @@ zfs_tuning_enabled: true
 zfs_tuning:
   zfs_arc_max: 34359738368            # 32 GiB
   zfs_arc_min: 17179869184            # 16 GiB
-  zfs_dirty_data_max: 8589934592      # 8 GiB
+  zfs_dirty_data_max: 4294967296      # 4 GiB
   zfs_dirty_data_max_percent: 20
   zfs_dirty_data_sync_percent: 10
   zfs_vdev_aggregation_limit: 1048576
@@ -222,7 +222,7 @@ rkhunter_update_databases: true
 rkhunter_scan_opts: "--checkall"
 
 # Proxmox Exporter Configurations
-pve_exporter_enabled: true
+pve_exporter_enabled: false
 # pip version spec appended to prometheus-pve-exporter (3.x CLI: --config.file/--web.listen-address)
 pve_exporter_version_spec: ">=3.0,<4.0"
 pve_exporter_listen_address: "127.0.0.1:9221"

@@ -9,16 +9,24 @@ resource "proxmox_vm_qemu" "talos" {
   tags        = "linux"
 
   # Hardware
+  bios     = "ovmf"
   machine  = "q35"
   cpu_type = "host"
   sockets  = 1
   cores    = 16
   memory   = 131072
+  balloon  = 0
   numa     = false
   tablet   = false
   hotplug  = "0"
   scsihw   = "virtio-scsi-single"
-  os_type  = "other"
+  os_type  = "l26"
+
+  efidisk {
+    efitype           = "4m"
+    storage           = "zfs"
+    pre_enrolled_keys = false
+  }
 
   # Boot disk (200G)
   disks {
@@ -73,13 +81,10 @@ resource "proxmox_vm_qemu" "talos" {
   nameserver   = "10.0.0.1"
   searchdomain = "hosted.fail"
 
-  # PCI passthrough
+  # PCI passthrough (CPU affinity 0-15 is set via `qm set 2250 --affinity 0-15`;
+  # telmate/proxmox does not expose an affinity attribute)
   hostpci {
     host = "0000:01:00"
-    pcie = true
-  }
-  hostpci {
-    host = "0000:0e:00"
     pcie = true
   }
   hostpci {
@@ -88,9 +93,8 @@ resource "proxmox_vm_qemu" "talos" {
     rombar = false
   }
   hostpci {
-    host   = "0000:0f:00"
-    pcie   = true
-    rombar = false
+    host = "0000:0e:00"
+    pcie = true
   }
 
   lifecycle {
@@ -121,13 +125,13 @@ resource "proxmox_vm_qemu" "pbs" {
   scsihw   = "virtio-scsi-single"
   os_type  = "l26"
 
-  # Boot disk (32G)
+  # Boot disk (64G)
   disks {
     scsi {
       scsi0 {
         disk {
           storage    = "zfs"
-          size       = "32G"
+          size       = "64G"
           discard    = true
           iothread   = true
           emulatessd = true

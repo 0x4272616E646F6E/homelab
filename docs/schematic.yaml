@@ -3,11 +3,9 @@ customization:
         officialExtensions:
             - siderolabs/gasket-driver
             - siderolabs/gvisor
-            - siderolabs/i915
             - siderolabs/mei
             - siderolabs/nvidia-container-toolkit-production
             - siderolabs/nvidia-open-gpu-kernel-modules-production
             - siderolabs/qemu-guest-agent
             - siderolabs/util-linux-tools
             - siderolabs/xe
-            - siderolabs/youki
