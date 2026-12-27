@@ -106,25 +106,33 @@ data:
       create: false
       existingName:
       annotations: { }
-    resources: { }
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 4Gi
     annotations: { }
     labels:
       pods: { }
     nodeSelector: { }
     tolerations: [ ]
     affinity: { }
-    podSecurityContext: { }
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
     containerSecurityContext: { }
     initContainers: [ ]
     imagePullSecrets: ""
     terminationGracePeriodSeconds: 60
     livenessProbe:
-      initialDelaySeconds: 2
+      initialDelaySeconds: 30
       httpGet:
         path: /health
         port: http
       periodSeconds: 10
-      timeoutSeconds: 1
+      timeoutSeconds: 5
       failureThreshold: 3
       successThreshold: 1
     readinessProbe:
@@ -132,7 +140,7 @@ data:
         path: /health
         port: http
       periodSeconds: 10
-      timeoutSeconds: 1
+      timeoutSeconds: 5
       failureThreshold: 3
       successThreshold: 1
     extraConfigMaps: [ ]

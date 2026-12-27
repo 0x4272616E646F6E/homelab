@@ -60,6 +60,15 @@ data:
                 name: decision-waf-module
                 mountPath: /usr/lib/nginx/modules/decision-waf
                 readOnly: true
+            - op: add
+              path: /spec/template/spec/containers/0/resources
+              value:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: "2"
+                  memory: 1Gi
       autoscaling:
         enable: false
       image:

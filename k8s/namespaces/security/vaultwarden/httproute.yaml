@@ -25,6 +25,11 @@ spec:
             group: gateway.nginx.org
             kind: SnippetsFilter
             name: large-client-body
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.nginx.org
+            kind: SnippetsFilter
+            name: websocket-support
       backendRefs:
         - name: vaultwarden
           port: 80

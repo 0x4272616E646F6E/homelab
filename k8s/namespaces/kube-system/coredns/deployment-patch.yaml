@@ -15,7 +15,6 @@ spec:
     spec:
       affinity:
         podAntiAffinity:
-          # Soft: single-node cluster today; spreads automatically if nodes are added
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               podAffinityTerm:

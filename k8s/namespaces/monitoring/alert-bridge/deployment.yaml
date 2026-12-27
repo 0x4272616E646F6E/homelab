@@ -76,12 +76,14 @@ spec:
               path: /healthz
               port: http
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /healthz
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5
             failureThreshold: 5
           securityContext:
             allowPrivilegeEscalation: false

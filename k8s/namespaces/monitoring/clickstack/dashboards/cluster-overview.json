@@ -391,8 +391,8 @@
         "displayType": "stacked_bar",
         "select": [
           {
-            "aggFn": "count",
-            "valueExpression": "Value",
+            "aggFn": "count_distinct",
+            "valueExpression": "ResourceAttributes['k8s.pod.name']",
             "metricName": "k8s.pod.phase",
             "metricType": "gauge",
             "aggCondition": "",

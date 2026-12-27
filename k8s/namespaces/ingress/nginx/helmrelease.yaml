@@ -52,6 +52,15 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --leader-election-retry-period=5s
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests:
+                    cpu: 50m
+                    memory: 128Mi
+                  limits:
+                    cpu: "1"
+                    memory: 512Mi
   valuesFrom:
   - kind: ConfigMap
     name: nginx-gateway-fabric-config-map

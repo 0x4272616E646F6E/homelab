@@ -45,6 +45,8 @@ spec:
   failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 120
       ttlSecondsAfterFinished: 3600
       template:
         metadata:

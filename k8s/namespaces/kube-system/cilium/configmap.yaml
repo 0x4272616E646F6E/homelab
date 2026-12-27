@@ -589,7 +589,13 @@ data:
               enabled: false
             readinessProbe:
               enabled: false
-            resources: {}
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
           frontend:
             image:
               override: ~
@@ -599,7 +605,13 @@ data:
             extraEnv: []
             extraVolumes: []
             extraVolumeMounts: []
-            resources: {}
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
             server:
               ipv6:
                 enabled: true

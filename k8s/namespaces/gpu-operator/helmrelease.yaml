@@ -42,8 +42,6 @@ spec:
                 path: /spec/template/spec/containers/0/args/-
                 value: --leader-lease-renew-deadline=50s
   values:
-    # Drivers and container toolkit are provided by Talos system extensions
-    # (nvidia-open-gpu-kernel-modules-production, nvidia-container-toolkit-production).
     driver:
       enabled: false
     toolkit:

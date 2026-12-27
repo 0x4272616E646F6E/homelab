@@ -34,8 +34,6 @@ spec:
             - -c
             - |
               set -eu
-              # Fail hard (crashloop = visible signal) instead of silently
-              # running without iproute2 or with missing routes.
               if ! command -v ip >/dev/null 2>&1; then
                 apt-get update
                 apt-get install -y --no-install-recommends iproute2

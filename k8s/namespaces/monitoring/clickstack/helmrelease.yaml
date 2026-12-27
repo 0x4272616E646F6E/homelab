@@ -85,6 +85,15 @@ spec:
                   capabilities:
                     drop:
                       - ALL
+              - op: add
+                path: /spec/template/spec/containers/0/resources
+                value:
+                  requests:
+                    cpu: 100m
+                    memory: 256Mi
+                  limits:
+                    cpu: "2"
+                    memory: 2Gi
   valuesFrom:
   - kind: ConfigMap
     name: clickstack-config-map

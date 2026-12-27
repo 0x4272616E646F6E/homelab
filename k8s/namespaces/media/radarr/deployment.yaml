@@ -20,8 +20,6 @@ spec:
         app.kubernetes.io/managed-by: flux
     spec:
       runtimeClassName: gvisor
-      # s6-overlay's rootless mode fails under gVisor (/run ownership,
-      # setgroups), so init runs as root with minimal caps and drops to PUID
       securityContext:
         runAsNonRoot: false
         fsGroup: 1000
@@ -68,6 +66,17 @@ spec:
               cpu: "2000m"
               memory: "2048Mi"
               ephemeral-storage: "5Gi"
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: 7878
+              httpHeaders:
+                - name: Host
+                  value: radarr
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 18
           livenessProbe:
             httpGet:
               path: /ping
@@ -77,7 +86,7 @@ spec:
                   value: radarr
             initialDelaySeconds: 30
             periodSeconds: 30
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 5
           readinessProbe:
             httpGet:
@@ -88,7 +97,7 @@ spec:
                   value: radarr
             initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 3
           volumeMounts:
             - name: config
