@@ -49,18 +49,6 @@ data:
               path: /spec/template/spec/priorityClassName
               value: homelab-critical
             - op: add
-              path: /spec/template/spec/volumes/-
-              value:
-                name: decision-waf-module
-                configMap:
-                  name: decision-waf-nginx-module-ngf2.9.0
-            - op: add
-              path: /spec/template/spec/containers/0/volumeMounts/-
-              value:
-                name: decision-waf-module
-                mountPath: /usr/lib/nginx/modules/decision-waf
-                readOnly: true
-            - op: add
               path: /spec/template/spec/containers/0/resources
               value:
                 requests:

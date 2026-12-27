@@ -9,4 +9,3 @@ resources:
   - networkpolicy.yaml
   - nginx/
   - cloudflared/
-  - decision-waf/

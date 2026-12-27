@@ -8,8 +8,6 @@ resources:
   - gateway-api-crds.yaml
   - security-headers.yaml
   - configmap.yaml
-  - decision-waf-module/
   - helmrelease.yaml
   - gateway.yaml
-  - decision-waf-policy.yaml
   - redirect.yaml

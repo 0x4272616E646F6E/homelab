@@ -81,28 +81,3 @@ spec:
         proxy_set_header Connection "upgrade";
         proxy_read_timeout 3600s;
         proxy_send_timeout 3600s;
----
-apiVersion: gateway.nginx.org/v1alpha1
-kind: SnippetsFilter
-metadata:
-  name: decision-waf-check
-spec:
-  snippets:
-    - context: http.server.location
-      value: |
-        decision_waf_request /_decision_waf;
-        decision_waf_request_set $decision_waf_request_id $upstream_http_x_decision_waf_request_id;
-        proxy_set_header X-Decision-Waf-Request-Id $decision_waf_request_id;
----
-apiVersion: gateway.nginx.org/v1alpha1
-kind: SnippetsFilter
-metadata:
-  name: decision-waf-check-open
-spec:
-  snippets:
-    - context: http.server.location
-      value: |
-        decision_waf_request /_decision_waf;
-        decision_waf_request_set $decision_waf_request_id $upstream_http_x_decision_waf_request_id;
-        decision_waf_request_unavailable open;
-        proxy_set_header X-Decision-Waf-Request-Id $decision_waf_request_id;

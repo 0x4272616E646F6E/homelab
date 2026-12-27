@@ -49,11 +49,6 @@ spec:
             group: gateway.nginx.org
             kind: SnippetsFilter
             name: tinyauth-forward
-        - type: ExtensionRef
-          extensionRef:
-            group: gateway.nginx.org
-            kind: SnippetsFilter
-            name: decision-waf-check-open
       backendRefs:
         - name: suwayomi
           port: 4567

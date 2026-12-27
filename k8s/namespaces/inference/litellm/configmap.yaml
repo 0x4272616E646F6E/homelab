@@ -15,12 +15,6 @@ data:
           api_base: http://llamacpp-model.inference.svc.cluster.local:8000/v1
           api_key: none
           timeout: 900
-      - model_name: Decision-WAF-V1-0.8B
-        litellm_params:
-          model: openai/Decision-WAF-V1-0.8B
-          api_base: http://llamacpp-decision-waf.inference.svc.cluster.local:8000/v1
-          api_key: none
-          timeout: 10
       - model_name: embeddinggemma-2
         litellm_params:
           model: openai/embeddinggemma-2
@@ -68,13 +62,6 @@ data:
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
       cancel_on_disconnect: true
-      # decision-waf's jev backend calls llama-server's native /v1/systemone,
-      # which isn't an OpenAI route, so forward it as-is behind the master key.
-      pass_through_endpoints:
-        - path: /v1/systemone
-          target: http://llamacpp-decision-waf.inference.svc.cluster.local:8000/v1/systemone
-          auth: true
-          timeout: 10
   sampling_policy.py: |
     from litellm.integrations.custom_logger import CustomLogger
 
