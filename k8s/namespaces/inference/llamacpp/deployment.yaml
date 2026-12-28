@@ -9,7 +9,7 @@ metadata:
       { "containerPolicies": [
       { "containerName": "llamacpp-model",
       "minAllowed": { "cpu": "100m", "memory": "4Gi" },
-      "maxAllowed": { "cpu": "4", "memory": "16Gi" },
+      "maxAllowed": { "cpu": "4", "memory": "28Gi" },
       "controlledValues": "RequestsOnly" } ] }
   labels:
     app.kubernetes.io/name: llamacpp-model
@@ -46,8 +46,6 @@ spec:
           - Muse-Glimmer-1.5-30B-Unbound-INT4-Q4_K.gguf
           - --alias
           - Muse-Glimmer-1.5-30B
-          - --port
-          - "8000"
           - --n-gpu-layers
           - "99"
           - --ctx-size
@@ -59,6 +57,8 @@ spec:
           - q8_0
           - --cache-type-v
           - q8_0
+          - --cache-ram
+          - "8192"
           - --parallel
           - "4"
           - --jinja
@@ -85,21 +85,22 @@ spec:
           - --threads
           - "4"
           - --no-mmproj
-          - --no-webui
+          - --no-ui
         env:
         - name: TZ
           value: America/New_York
-        - name: HUGGING_FACE_HUB_TOKEN
+        - name: HF_TOKEN
           valueFrom: { secretKeyRef: { name: llamacpp-secrets, key: token } }
         - { name: HF_HOME,               value: /models/.cache/hf }
         - { name: HUGGINGFACE_HUB_CACHE, value: /models/.cache/huggingface }
         - { name: CUDA_VISIBLE_DEVICES,  value: "0" }
         - { name: LLAMA_ARG_HOST,        value: "0.0.0.0" }
+        - { name: LLAMA_ARG_PORT,        value: "8000" }
         ports:
         - { containerPort: 8000, name: http }
         resources:
           requests: { cpu: "500m", memory: "8Gi", nvidia.com/gpu: "1", ephemeral-storage: "10Gi" }
-          limits:   { cpu: "4", memory: "16Gi", nvidia.com/gpu: "1", ephemeral-storage: "30Gi" }
+          limits:   { cpu: "4", memory: "28Gi", nvidia.com/gpu: "1", ephemeral-storage: "30Gi" }
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000
@@ -112,10 +113,9 @@ spec:
         - { name: tmp,          mountPath: /tmp }
         readinessProbe:
           httpGet: { path: /health, port: http }
-          initialDelaySeconds: 10
           periodSeconds: 10
           timeoutSeconds: 5
-          failureThreshold: 30
+          failureThreshold: 3
         startupProbe:
           httpGet: { path: /health, port: http }
           periodSeconds: 15
@@ -123,7 +123,6 @@ spec:
           failureThreshold: 60
         livenessProbe:
           httpGet: { path: /health, port: http }
-          initialDelaySeconds: 600
           periodSeconds: 60
           failureThreshold: 5
           timeoutSeconds: 10
