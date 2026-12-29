@@ -251,3 +251,10 @@ auditd_hardening_rules:
   - "-w /var/log/syslog -p wa -k syslog"
   - "-a always,exit -F arch=b64 -S execve -k exec_log"
   - "-a always,exit -F arch=b32 -S execve -k exec_log"
+
+# CPU Boost / Frequency Scaling Configurations
+cpu_boost_limit_enabled: true
+cpu_boost_pcore_max_khz: 4400000      # 4.0 GHz (P-cores; /sys/devices/cpu_core/cpus)
+cpu_boost_ecore_max_khz: 4400000      # 4.0 GHz (E-cores; /sys/devices/cpu_atom/cpus)
+cpu_boost_governor: "powersave"       # Allows HWP dynamic scaling + EPP under intel_pstate
+cpu_boost_epp: "balance_performance"  # Intel HWP EPP (performance, balance_performance, balance_power, power)

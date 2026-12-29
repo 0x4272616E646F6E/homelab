@@ -886,6 +886,80 @@
         state: absent
       when: not sysctl_hardening_enabled
 
+    - name: Configure CPU boost scaling limits
+      when: cpu_boost_limit_enabled | default(false)
+      block:
+        - name: Deploy CPU boost limit script
+          ansible.builtin.template:
+            src: templates/cpu/cpu-boost-limit.sh.j2
+            dest: /usr/local/sbin/cpu-boost-limit.sh
+            owner: root
+            group: root
+            mode: '0755'
+            validate: "bash -n %s"
+          notify: Restart cpu-boost-limit
+
+        - name: Deploy CPU boost limit systemd unit
+          ansible.builtin.template:
+            src: templates/cpu/cpu-boost-limit.service.j2
+            dest: /etc/systemd/system/cpu-boost-limit.service
+            owner: root
+            group: root
+            mode: '0644'
+          notify:
+            - Reload systemd daemon
+            - Restart cpu-boost-limit
+
+        - name: Deploy initramfs early-boot CPU boost limit hook
+          ansible.builtin.template:
+            src: templates/cpu/initramfs-cpu-boost-limit.j2
+            dest: /etc/initramfs-tools/scripts/init-top/cpu-boost-limit
+            owner: root
+            group: root
+            mode: '0755'
+            validate: "sh -n %s"
+          notify: Update initramfs
+
+        - name: Enable and start cpu-boost-limit service
+          ansible.builtin.systemd:
+            name: cpu-boost-limit
+            daemon_reload: true
+            enabled: true
+            state: started
+          when: not ansible_check_mode
+
+    - name: Remove CPU boost scaling limits when disabled
+      when: not (cpu_boost_limit_enabled | default(false))
+      block:
+        - name: Check if cpu-boost-limit unit exists
+          ansible.builtin.stat:
+            path: /etc/systemd/system/cpu-boost-limit.service
+          register: _cpu_boost_unit_stat
+
+        - name: Disable and stop cpu-boost-limit service
+          ansible.builtin.systemd:
+            name: cpu-boost-limit
+            enabled: false
+            state: stopped
+          when:
+            - _cpu_boost_unit_stat.stat.exists
+            - not ansible_check_mode
+
+        - name: Remove cpu-boost-limit unit and script
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - /etc/systemd/system/cpu-boost-limit.service
+            - /usr/local/sbin/cpu-boost-limit.sh
+          notify: Reload systemd daemon
+
+        - name: Remove initramfs early-boot CPU boost limit hook
+          ansible.builtin.file:
+            path: /etc/initramfs-tools/scripts/init-top/cpu-boost-limit
+            state: absent
+          notify: Update initramfs
+
     - name: Determine CPU vendor for IOMMU (if auto)
       ansible.builtin.set_fact:
         _detected_cpu_vendor: "{{ 'intel' if ('Intel' in ansible_facts['processor'] | join(' ') or ansible_facts['vendor_id'] == 'GenuineIntel') else 'amd' }}"
