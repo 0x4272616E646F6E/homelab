@@ -1,0 +1,590 @@
+{
+  "name": "Proxmox",
+  "tags": [
+    "homelab"
+  ],
+  "tiles": [
+    {
+      "id": "pve-cpu",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "config": {
+        "name": "Host CPU",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "number",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_cpu",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "percent",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "pve-memory-used",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "config": {
+        "name": "Host memory used",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "number",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_memused",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "pve-zfs-arc",
+      "x": 12,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "config": {
+        "name": "ZFS ARC size",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "number",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_arcsize",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "pve-load-1m",
+      "x": 18,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "config": {
+        "name": "Host load (1m)",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "number",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_avg1",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "number",
+          "mantissa": 2
+        }
+      }
+    },
+    {
+      "id": "pve-cpu-usage",
+      "x": 0,
+      "y": 4,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "Host CPU usage",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_cpu",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "CPU"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "percent",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "pve-load-average",
+      "x": 12,
+      "y": 4,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "Host load average",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_avg1",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "1m"
+          },
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_avg5",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "5m"
+          },
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_cpustat_avg15",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "15m"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true
+      }
+    },
+    {
+      "id": "pve-memory-and-arc",
+      "x": 0,
+      "y": 11,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "Host memory & ZFS ARC",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_memused",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "used"
+          },
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_memavailable",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "available"
+          },
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_arcsize",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "ZFS ARC"
+          },
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_node_memory_arcmax",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "ARC max"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        }
+      }
+    },
+    {
+      "id": "pve-storage-usage",
+      "x": 12,
+      "y": 11,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "Storage usage by pool",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_storage_used",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "groupBy": "Attributes['storage']",
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        },
+        "seriesLimit": 10
+      }
+    },
+    {
+      "id": "pve-vm-cpu",
+      "x": 0,
+      "y": 18,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "VM CPU utilization",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_cpu",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "groupBy": "Attributes['name']",
+        "numberFormat": {
+          "output": "percent",
+          "mantissa": 1
+        },
+        "seriesLimit": 10
+      }
+    },
+    {
+      "id": "pve-vm-memory",
+      "x": 12,
+      "y": 18,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "VM host memory",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "avg",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_memhost",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "groupBy": "Attributes['name']",
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        },
+        "seriesLimit": 10
+      }
+    },
+    {
+      "id": "pve-vm-disk-io",
+      "x": 0,
+      "y": 25,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "VM disk I/O",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "sum",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_diskread_total",
+            "metricType": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "read"
+          },
+          {
+            "aggFn": "sum",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_diskwrite_total",
+            "metricType": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "write"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "groupBy": "Attributes['name']",
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        },
+        "seriesLimit": 10,
+        "description": "Bytes per chart interval per VM."
+      }
+    },
+    {
+      "id": "pve-vm-network-io",
+      "x": 12,
+      "y": 25,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "VM network I/O",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "line",
+        "select": [
+          {
+            "aggFn": "sum",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_netin_total",
+            "metricType": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "in"
+          },
+          {
+            "aggFn": "sum",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_netout_total",
+            "metricType": "sum",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "out"
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "granularity": "auto",
+        "alignDateRangeToGranularity": true,
+        "groupBy": "Attributes['name']",
+        "numberFormat": {
+          "output": "byte",
+          "mantissa": 1
+        },
+        "seriesLimit": 10,
+        "description": "Bytes per chart interval per VM."
+      }
+    },
+    {
+      "id": "pve-storage-table",
+      "x": 0,
+      "y": 32,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "Storage pools",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "table",
+        "select": [
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_storage_used",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "used",
+            "numberFormat": {
+              "output": "byte",
+              "mantissa": 1
+            }
+          },
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_storage_total",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "total",
+            "numberFormat": {
+              "output": "byte",
+              "mantissa": 1
+            }
+          },
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_storage_avail",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "available",
+            "numberFormat": {
+              "output": "byte",
+              "mantissa": 1
+            }
+          }
+        ],
+        "formulas": [
+          {
+            "expression": "if(B > 0, A / B, 0)",
+            "alias": "used %",
+            "numberFormat": {
+              "output": "percent",
+              "mantissa": 1
+            }
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "groupBy": "Attributes['storage']",
+        "limit": {
+          "limit": 20
+        },
+        "orderBy": "`used` DESC"
+      }
+    },
+    {
+      "id": "pve-vm-pressure",
+      "x": 12,
+      "y": 32,
+      "w": 12,
+      "h": 7,
+      "config": {
+        "name": "VM resource pressure (PSI)",
+        "source": "6a77f61f0befe6a492bcf6f0",
+        "displayType": "table",
+        "select": [
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_pressurecpusome",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "CPU",
+            "numberFormat": {
+              "output": "number",
+              "mantissa": 2
+            }
+          },
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_pressureiosome",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "I/O",
+            "numberFormat": {
+              "output": "number",
+              "mantissa": 2
+            }
+          },
+          {
+            "aggFn": "max",
+            "valueExpression": "Value",
+            "metricName": "proxmox_vm_pressurememorysome",
+            "metricType": "gauge",
+            "aggCondition": "",
+            "aggConditionLanguage": "sql",
+            "alias": "Memory",
+            "numberFormat": {
+              "output": "number",
+              "mantissa": 2
+            }
+          }
+        ],
+        "where": "",
+        "whereLanguage": "sql",
+        "groupBy": "Attributes['name']",
+        "limit": {
+          "limit": 20
+        },
+        "description": "Linux PSI 'some' stall averages per VM. Zero means no contention.",
+        "orderBy": "`CPU` DESC"
+      }
+    },
+    {
+      "id": "pve-host-warnings",
+      "x": 0,
+      "y": 39,
+      "w": 24,
+      "h": 8,
+      "config": {
+        "name": "Proxmox & PBS warnings, errors, and SMART events",
+        "source": "6a77f61f0befe6a492bcf6ec",
+        "displayType": "search",
+        "select": "Timestamp, LogAttributes['hostname'], LogAttributes['appname'], SeverityText, Body",
+        "where": "ScopeName LIKE '%syslogreceiver' AND LogAttributes['hostname'] IN ('pve', 'pbs') AND (SeverityNumber >= 13 OR LogAttributes['appname'] = 'smartd')",
+        "whereLanguage": "sql"
+      }
+    }
+  ]
+}

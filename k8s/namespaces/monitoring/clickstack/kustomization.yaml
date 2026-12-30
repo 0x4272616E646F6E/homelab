@@ -25,6 +25,7 @@ configMapGenerator:
       - dashboards/logs-and-events.json
       - dashboards/unifi-network.json
       - dashboards/unifi-dns.json
+      - dashboards/proxmox.json
   - name: clickstack-alerts
     namespace: monitoring
     options:
