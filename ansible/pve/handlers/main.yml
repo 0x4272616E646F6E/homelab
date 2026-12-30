@@ -18,6 +18,15 @@
     - nut_mode in ['standalone', 'netserver']
     - not ansible_check_mode or ('nut-server.service' in (ansible_facts.services | default({})))
 
+- name: Restart nut-driver
+  ansible.builtin.systemd:
+    name: "nut-driver@{{ nut_ups_name }}"
+    state: restarted
+  when:
+    - nut_enabled
+    - nut_mode in ['standalone', 'netserver']
+    - not ansible_check_mode
+
 - name: Restart nut-client
   ansible.builtin.systemd:
     name: "{{ _nut_client_service_unit | default('nut-monitor') }}"

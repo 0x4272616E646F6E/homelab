@@ -254,3 +254,6 @@ cpu_boost_epp: "balance_performance"  # Intel HWP EPP (performance, balance_perf
 lm_sensors_enabled: true
 smartd_enabled: true
 smartd_scan_options: "-a -o on -S on -n standby,q -s (S/../.././02|L/../../6/03)"
+
+# KSM (Kernel Same-page Merging) - disable when VMs use VFIO-pinned RAM
+ksm_enabled: false
