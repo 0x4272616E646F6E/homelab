@@ -15,7 +15,7 @@
     state: restarted
   when:
     - nut_enabled
-    - nut_mode == 'netserver'
+    - nut_mode in ['standalone', 'netserver']
     - not ansible_check_mode or ('nut-server.service' in (ansible_facts.services | default({})))
 
 - name: Restart nut-client
@@ -75,3 +75,8 @@
     name: smartmontools
     state: restarted
   when: not ansible_check_mode
+
+- name: Reload udev rules
+  ansible.builtin.command: udevadm control --reload-rules
+  when: not ansible_check_mode
+  changed_when: false

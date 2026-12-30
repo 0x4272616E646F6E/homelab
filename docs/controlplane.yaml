@@ -108,7 +108,8 @@ machine:
   time:
     disabled: false
     servers:
-      - time.cloudflare.com
+      - 10.0.0.252
+      - 162.159.200.1
   sysctls:
     fs.inotify.max_user_instances: "8192"
     kernel.task_delayacct: "1"
@@ -138,8 +139,8 @@ machine:
     vm.max_map_count: "262144"
     vm.nr_hugepages: "0"
   sysfs:
-    block.sda.queue.scheduler: mq-deadline
-    block.sdb.queue.scheduler: mq-deadline
+    block.sda.queue.scheduler: none
+    block.sdb.queue.scheduler: none
   features:
     rbac: true
     stableHostname: true
