@@ -1,0 +1,24 @@
+---
+- name: Restart chrony
+  ansible.builtin.systemd:
+    name: chrony
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Restart rsyslog
+  ansible.builtin.systemd:
+    name: rsyslog
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Restart fail2ban
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Restart smartmontools
+  ansible.builtin.systemd:
+    name: smartmontools
+    state: restarted
+  when: not ansible_check_mode

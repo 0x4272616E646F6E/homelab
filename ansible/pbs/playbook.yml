@@ -1,0 +1,193 @@
+---
+- name: Configure Proxmox Backup Server Host Baseline
+  hosts: pbs
+  become: true
+  gather_facts: true
+  handlers:
+    - name: Import handlers
+      ansible.builtin.import_tasks: handlers/main.yml
+
+  tasks:
+    - name: Set timezone
+      community.general.timezone:
+        name: "{{ timezone }}"
+
+    - name: Configure DNS servers in resolv.conf
+      ansible.builtin.template:
+        src: templates/network/resolv.conf.j2
+        dest: /etc/resolv.conf
+        owner: root
+        group: root
+        mode: '0644'
+      when: (dns_servers | default([])) | length > 0
+
+    - name: Configure Debian base repositories with non-free-firmware
+      ansible.builtin.template:
+        src: templates/apt/sources.list.j2
+        dest: /etc/apt/sources.list
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Remove DEB822 and enterprise apt sources to avoid duplicates
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/apt/sources.list.d/debian.sources
+        - /etc/apt/sources.list.d/proxmox.sources
+        - /etc/apt/sources.list.d/pbs-enterprise.sources
+        - /etc/apt/sources.list.d/pbs-enterprise.list
+
+    - name: Add PBS no-subscription repository
+      ansible.builtin.copy:
+        content: "deb http://download.proxmox.com/debian/pbs {{ ansible_facts['distribution_release'] }} pbs-no-subscription\n"
+        dest: /etc/apt/sources.list.d/pbs-no-subscription.list
+        owner: root
+        group: root
+        mode: '0644'
+      when: ansible_facts['distribution'] == 'Debian'
+
+    - name: Install chrony for NTP
+      ansible.builtin.apt:
+        name: chrony
+        state: present
+        update_cache: true
+
+    - name: Configure chrony NTP servers
+      ansible.builtin.template:
+        src: templates/timesync/chrony.conf.j2
+        dest: /etc/chrony/chrony.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart chrony
+
+    - name: Enable and start chrony service
+      ansible.builtin.systemd:
+        name: chrony
+        enabled: true
+        state: started
+      when: not ansible_check_mode
+
+    - name: Configure rsyslog for remote logging
+      when: syslog_enabled and syslog_server != ''
+      block:
+        - name: Install rsyslog
+          ansible.builtin.apt:
+            name: rsyslog
+            state: present
+
+        - name: Deploy remote rsyslog configuration
+          ansible.builtin.template:
+            src: templates/logging/rsyslog-remote.conf.j2
+            dest: /etc/rsyslog.d/50-remote.conf
+            owner: root
+            group: root
+            mode: '0644'
+            validate: "rsyslogd -N1 -f %s"
+          notify: Restart rsyslog
+
+        - name: Enable and start rsyslog service
+          ansible.builtin.systemd:
+            name: rsyslog
+            enabled: true
+            state: started
+          when: not ansible_check_mode
+
+    - name: Configure unattended-upgrades
+      when: unattended_upgrades_enabled
+      block:
+        - name: Install unattended-upgrades packages
+          ansible.builtin.apt:
+            name:
+              - unattended-upgrades
+              - apt-listchanges
+            state: present
+
+        - name: Configure unattended-upgrades periodic updates
+          ansible.builtin.template:
+            src: templates/unattended-upgrades/20auto-upgrades.j2
+            dest: /etc/apt/apt.conf.d/20auto-upgrades
+            owner: root
+            group: root
+            mode: '0644'
+
+        - name: Configure unattended-upgrades settings
+          ansible.builtin.template:
+            src: templates/unattended-upgrades/50unattended-upgrades.j2
+            dest: /etc/apt/apt.conf.d/50unattended-upgrades
+            owner: root
+            group: root
+            mode: '0644'
+
+    - name: Apply sysctl hardening and network tuning
+      when: sysctl_hardening_enabled
+      block:
+        - name: Deploy sysctl configuration
+          ansible.builtin.template:
+            src: templates/sysctl/99-homelab-hardening.conf.j2
+            dest: /etc/sysctl.d/99-homelab-hardening.conf
+            owner: root
+            group: root
+            mode: '0644'
+            validate: "/sbin/sysctl -p %s -N"
+
+        - name: Reload sysctl settings
+          ansible.builtin.command: sysctl -p /etc/sysctl.d/99-homelab-hardening.conf
+          changed_when: false
+          when: not ansible_check_mode
+
+    - name: Remove sysctl hardening file when disabled
+      ansible.builtin.file:
+        path: /etc/sysctl.d/99-homelab-hardening.conf
+        state: absent
+      when: not sysctl_hardening_enabled
+
+    - name: Install and configure Fail2Ban
+      when: fail2ban_enabled
+      block:
+        - name: Install fail2ban
+          ansible.builtin.apt:
+            name: fail2ban
+            state: present
+
+        - name: Deploy fail2ban jail.local
+          ansible.builtin.template:
+            src: templates/fail2ban/jail.local.j2
+            dest: /etc/fail2ban/jail.local
+            owner: root
+            group: root
+            mode: '0644'
+          notify: Restart fail2ban
+
+        - name: Ensure fail2ban is running
+          ansible.builtin.systemd:
+            name: fail2ban
+            enabled: true
+            state: started
+          when: not ansible_check_mode
+
+    - name: Configure smartmontools disk health monitoring
+      when: smartd_enabled | default(false)
+      block:
+        - name: Install smartmontools
+          ansible.builtin.apt:
+            name: smartmontools
+            state: present
+
+        - name: Deploy smartd.conf
+          ansible.builtin.template:
+            src: templates/smartd/smartd.conf.j2
+            dest: /etc/smartd.conf
+            owner: root
+            group: root
+            mode: '0644'
+          notify: Restart smartmontools
+
+        - name: Enable and start smartmontools service
+          ansible.builtin.systemd:
+            name: smartmontools
+            enabled: true
+            state: started
+          when: not ansible_check_mode

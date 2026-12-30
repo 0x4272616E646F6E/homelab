@@ -148,6 +148,9 @@ unifi_dns_records:
   - key: hyperdx.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail
+  - key: otlp.hosted.fail
+    record_type: CNAME
+    value: nginx.hosted.fail
   - key: hubble.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail

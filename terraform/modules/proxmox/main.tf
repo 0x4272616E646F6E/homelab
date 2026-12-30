@@ -119,7 +119,7 @@ resource "proxmox_vm_qemu" "pbs" {
   cpu_type = "host"
   sockets  = 1
   cores    = 4
-  memory   = 8192
+  memory   = 16384
   numa     = false
   tablet   = false
   scsihw   = "virtio-scsi-single"
@@ -149,10 +149,12 @@ resource "proxmox_vm_qemu" "pbs" {
     model    = "virtio"
     bridge   = "vmbr0"
     firewall = true
+    queues   = 4
     macaddr  = var.pbs_macaddr
   }
 
-  # PCI passthrough
+  # PCI passthrough (CPU affinity 16-31 is set via `qm set 2251 --affinity 16-31`
+  # to keep PBS work on E-cores and off Talos P-cores 0-15)
   hostpci {
     host   = "0000:10:00.0"
     pcie   = true

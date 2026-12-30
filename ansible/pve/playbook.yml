@@ -584,81 +584,6 @@
         state: absent
       when: not auditd_hardening_enabled
 
-    - name: Install and configure pve_exporter for Prometheus
-      when: pve_exporter_enabled
-      block:
-        - name: Ensure pve_exporter API token is configured
-          ansible.builtin.assert:
-            that:
-              - pve_exporter_token_value | default('') | length > 0
-            fail_msg: >-
-              pve_exporter_enabled is true but pve_exporter_token_value is empty.
-              Create a PVE API token (e.g. for {{ pve_exporter_user | default('prometheus@pve') }})
-              and set pve_exporter_token_value via ansible-vault.
-
-        - name: Install python3-venv for pve_exporter
-          ansible.builtin.apt:
-            name: python3-venv
-            state: present
-
-        - name: Create pve-exporter system user
-          ansible.builtin.user:
-            name: pve-exporter
-            system: true
-            shell: /usr/sbin/nologin
-            home: /opt/pve_exporter
-            create_home: false
-
-        - name: Create pve_exporter virtualenv directory
-          ansible.builtin.file:
-            path: /opt/pve_exporter
-            state: directory
-            owner: root
-            group: root
-            mode: '0755'
-
-        - name: Install prometheus-pve-exporter in virtualenv
-          ansible.builtin.pip:
-            name: "prometheus-pve-exporter{{ pve_exporter_version_spec }}"
-            state: present
-            virtualenv: /opt/pve_exporter/venv
-            virtualenv_command: python3 -m venv
-
-        - name: Create pve_exporter config directory
-          ansible.builtin.file:
-            path: /etc/pve_exporter
-            state: directory
-            owner: root
-            group: pve-exporter
-            mode: '0750'
-
-        - name: Deploy pve_exporter configuration
-          ansible.builtin.template:
-            src: templates/pve_exporter/pve_exporter.yml.j2
-            dest: /etc/pve_exporter/pve_exporter.yml
-            owner: root
-            group: pve-exporter
-            mode: '0640'
-          no_log: true
-          notify: Restart pve_exporter
-
-        - name: Deploy pve_exporter systemd unit
-          ansible.builtin.template:
-            src: templates/pve_exporter/pve_exporter.service.j2
-            dest: /etc/systemd/system/pve_exporter.service
-            owner: root
-            group: root
-            mode: '0644'
-            validate: "systemd-analyze verify %s"
-          notify: Reload systemd daemon
-
-        - name: Enable and start pve_exporter
-          ansible.builtin.systemd:
-            name: pve_exporter
-            enabled: true
-            state: started
-
-
     - name: Install and configure Fail2Ban
       when: fail2ban_enabled
       block:
@@ -959,6 +884,36 @@
             path: /etc/initramfs-tools/scripts/init-top/cpu-boost-limit
             state: absent
           notify: Update initramfs
+
+    - name: Install lm-sensors for hardware temperature monitoring
+      ansible.builtin.apt:
+        name: lm-sensors
+        state: present
+      when: lm_sensors_enabled | default(false)
+
+    - name: Configure smartmontools disk health monitoring
+      when: smartd_enabled | default(false)
+      block:
+        - name: Install smartmontools
+          ansible.builtin.apt:
+            name: smartmontools
+            state: present
+
+        - name: Deploy smartd.conf
+          ansible.builtin.template:
+            src: templates/smartd/smartd.conf.j2
+            dest: /etc/smartd.conf
+            owner: root
+            group: root
+            mode: '0644'
+          notify: Restart smartmontools
+
+        - name: Enable and start smartmontools service
+          ansible.builtin.systemd:
+            name: smartmontools
+            enabled: true
+            state: started
+          when: not ansible_check_mode
 
     - name: Determine CPU vendor for IOMMU (if auto)
       ansible.builtin.set_fact:

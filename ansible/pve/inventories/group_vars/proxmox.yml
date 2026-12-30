@@ -149,6 +149,9 @@ sysctl_hardening_values:
   kernel.yama.ptrace_scope: 1
   kernel.unprivileged_bpf_disabled: 1
   kernel.kexec_load_disabled: 1
+  net.core.default_qdisc: fq
+  net.core.rmem_max: 16777216
+  net.core.wmem_max: 16777216
   net.ipv4.conf.all.accept_redirects: 0
   net.ipv4.conf.default.accept_redirects: 0
   net.ipv4.conf.all.accept_source_route: 0
@@ -159,7 +162,10 @@ sysctl_hardening_values:
   net.ipv4.conf.default.rp_filter: 1
   net.ipv4.conf.all.send_redirects: 0
   net.ipv4.conf.default.send_redirects: 0
+  net.ipv4.tcp_congestion_control: bbr
+  net.ipv4.tcp_rmem: "4096 87380 16777216"
   net.ipv4.tcp_syncookies: 1
+  net.ipv4.tcp_wmem: "4096 65536 16777216"
   net.ipv6.conf.all.accept_redirects: 0
   net.ipv6.conf.default.accept_redirects: 0
   vm.mmap_rnd_bits: 32
@@ -221,21 +227,6 @@ rkhunter_enabled: true
 rkhunter_update_databases: true
 rkhunter_scan_opts: "--checkall"
 
-# Proxmox Exporter Configurations
-pve_exporter_enabled: false
-# pip version spec appended to prometheus-pve-exporter (3.x CLI: --config.file/--web.listen-address)
-pve_exporter_version_spec: ">=3.0,<4.0"
-pve_exporter_listen_address: "127.0.0.1:9221"
-pve_exporter_config_path: /etc/pve_exporter/pve_exporter.yml
-pve_exporter_user: prometheus@pve
-pve_exporter_token_name: exporter
-# Create the API token in PVE and store the value with ansible-vault:
-#   pveum user add prometheus@pve
-#   pveum acl modify / --users prometheus@pve --roles PVEAuditor
-#   pveum user token add prometheus@pve exporter --privsep 0
-pve_exporter_token_value: ""
-pve_exporter_verify_ssl: true
-
 # Auditd Configurations
 audit_pve_rules_enabled: true
 audit_pve_rules_path: /etc/audit/rules.d/90-pve.rules
@@ -258,3 +249,8 @@ cpu_boost_pcore_max_khz: 4400000      # 4.0 GHz (P-cores; /sys/devices/cpu_core/
 cpu_boost_ecore_max_khz: 4400000      # 4.0 GHz (E-cores; /sys/devices/cpu_atom/cpus)
 cpu_boost_governor: "powersave"       # Allows HWP dynamic scaling + EPP under intel_pstate
 cpu_boost_epp: "balance_performance"  # Intel HWP EPP (performance, balance_performance, balance_power, power)
+
+# Hardware Sensors & Disk SMART Monitoring
+lm_sensors_enabled: true
+smartd_enabled: true
+smartd_scan_options: "-a -o on -S on -n standby,q -s (S/../.././02|L/../../6/03)"

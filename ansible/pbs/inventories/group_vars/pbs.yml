@@ -1,0 +1,69 @@
+---
+# General Configurations
+dns_servers:
+  - 10.0.0.1
+domains:
+  - hosted.fail
+ntp_servers:
+  - time.cloudflare.com
+timezone: "America/Detroit"
+
+# Syslog Configurations
+syslog_enabled: true
+syslog_server: "syslog.hosted.fail"
+syslog_port: 514
+syslog_protocol: "udp"
+
+# Unattended Upgrades Configurations
+unattended_upgrades_enabled: true
+unattended_upgrades_email: ""
+unattended_upgrades_mail_report: "on-change"
+unattended_upgrades_pbs_updates: false
+unattended_upgrades_auto_reboot: false
+unattended_upgrades_reboot_with_users: false
+unattended_upgrades_reboot_time: "02:00"
+
+# Sysctl Hardening & Network Tuning
+sysctl_hardening_enabled: true
+sysctl_hardening_values:
+  kernel.kptr_restrict: 2
+  kernel.dmesg_restrict: 1
+  kernel.perf_event_paranoid: 3
+  kernel.yama.ptrace_scope: 1
+  kernel.unprivileged_bpf_disabled: 1
+  kernel.kexec_load_disabled: 1
+  net.core.default_qdisc: fq
+  net.core.rmem_max: 16777216
+  net.core.wmem_max: 16777216
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.default.accept_source_route: 0
+  net.ipv4.conf.all.log_martians: 0
+  net.ipv4.conf.default.log_martians: 0
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  net.ipv4.tcp_congestion_control: bbr
+  net.ipv4.tcp_rmem: "4096 87380 16777216"
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.tcp_wmem: "4096 65536 16777216"
+  net.ipv6.conf.all.accept_redirects: 0
+  net.ipv6.conf.default.accept_redirects: 0
+  vm.mmap_rnd_bits: 32
+  vm.mmap_rnd_compat_bits: 16
+  vm.swappiness: 1
+
+# Fail2Ban Configurations
+fail2ban_enabled: true
+fail2ban_ignore_ip:
+  - 127.0.0.1
+  - 10.0.1.126
+fail2ban_maxretry: 3
+fail2ban_findtime: "2h"
+fail2ban_bantime: "1h"
+
+# Disk SMART Monitoring (passthrough HBA/storage drives)
+smartd_enabled: true
+smartd_scan_options: "-a -o on -S on -n standby,q -s (S/../.././02|L/../../6/03)"
