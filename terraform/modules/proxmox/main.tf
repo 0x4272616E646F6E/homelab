@@ -22,6 +22,15 @@ resource "proxmox_vm_qemu" "talos" {
   scsihw   = "virtio-scsi-single"
   os_type  = "l26"
 
+  serial {
+    id   = 0
+    type = "socket"
+  }
+
+  vga {
+    type = "serial0"
+  }
+
   efidisk {
     efitype           = "4m"
     storage           = "zfs"
