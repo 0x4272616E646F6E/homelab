@@ -21,3 +21,13 @@ spec:
         - ports:
             - port: "4567"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: home
+            app.kubernetes.io/name: glance
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "4567"
+              protocol: TCP

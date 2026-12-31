@@ -8,14 +8,38 @@ data:
   glance.yml: |
     pages:
       - name: Home
+        width: slim
         columns:
-          - size: small
+          - size: full
             widgets:
-              - type: bookmarks
-                groups:
-                  - links:
+              - type: search
+                hide-header: true
+                search-engine: duckduckgo
+                new-tab: true
+                bangs:
+                  - title: GitHub
+                    shortcut: "!gh"
+                    url: https://github.com/search?q={QUERY}
+                  - title: Kubernetes Docs
+                    shortcut: "!k8s"
+                    url: https://kubernetes.io/search/?q={QUERY}
+                  - title: Forgejo
+                    shortcut: "!fg"
+                    url: https://forgejo.hosted.fail/explore/repos?q={QUERY}
+                  - title: YouTube
+                    shortcut: "!yt"
+                    url: https://www.youtube.com/results?search_query={QUERY}
+              - type: split-column
+                max-columns: 2
+                widgets:
+                  - type: monitor
+                    hide-header: true
+                    style: compact
+                    cache: 1m
+                    sites:
                       - title: Bazarr
                         url: https://bazarr.hosted.fail/
+                        check-url: http://bazarr.media.svc.cluster.local:6767/ping
                       - title: Forgejo
                         url: https://forgejo.hosted.fail/
                       - title: Home Assistant
@@ -24,87 +48,142 @@ data:
                         url: https://hyperdx.hosted.fail/
                       - title: Jellyfin
                         url: https://jellyfin.hosted.fail/
+                        check-url: https://jellyfin.hosted.fail/health
+                      - title: LiteLLM
+                        url: https://litellm.hosted.fail/
+                        check-url: https://litellm.hosted.fail/health/liveliness
                       - title: NzbGet
                         url: https://nzbget.hosted.fail/
+                        check-url: http://nzbget.media.svc.cluster.local:6789/
+                        alt-status-codes:
+                          - 401
                       - title: Prowlarr
                         url: https://prowlarr.hosted.fail/
+                        check-url: http://prowlarr.media.svc.cluster.local:9696/ping
                       - title: Proxmox Backup Server
                         url: https://pbs.hosted.fail:8007/
                       - title: Proxmox VE
                         url: https://pve.hosted.fail:8006/
                       - title: Qbittorrent
                         url: https://qbittorrent.hosted.fail/
+                        check-url: http://qbittorrent.media.svc.cluster.local:8080/
                       - title: Radarr
                         url: https://radarr.hosted.fail/
+                        check-url: http://radarr.media.svc.cluster.local:7878/ping
                       - title: Requestrr
                         url: https://requestrr.hosted.fail/
                       - title: Seerr
                         url: https://seerr.hosted.fail/
+                        check-url: https://seerr.hosted.fail/api/v1/status
                       - title: Shelfmark
                         url: https://shelfmark.hosted.fail/
+                        check-url: http://shelfmark.media.svc.cluster.local:8084/api/health
                       - title: Sonarr
                         url: https://sonarr.hosted.fail/
+                        check-url: http://sonarr.media.svc.cluster.local:8989/ping
                       - title: Suwayomi
                         url: https://suwayomi.hosted.fail/
+                        check-url: http://suwayomi.media.svc.cluster.local:4567/api/v1/settings/about
                       - title: UNAS
                         url: https://unas.hosted.fail/
-                      - title: Unifi
+                        allow-insecure: true
+                      - title: UniFi
                         url: https://unifi.hosted.fail/
-          - size: full
-            widgets:
-              - type: rss
-                limit: 10
-                collapse-after: 3
-                cache: 12h
-                feeds:
-                  - url: https://deepmind.com/blog/feed/basic
-                    title: DeepMind
-                    limit: 4
-                  - url: https://distrowatch.com/news/news-headlines.xml
-                    title: Distrowatch
-                    limit: 4
-                  - url: http://news.ycombinator.com/rss
-                    title: Hacker News
-                    limit: 4
-                  - url: https://kubernetes.io/feed.xml
-                    title: Kubernetes
-                    limit: 4
-                  - url: https://selfh.st/rss/
-                    title: selfh.st
-                    limit: 4
-              - type: videos
-                channels:
-                  - UC2WHjPDvbE6O328n17ZGcfg # Forrest Knight
-                  - UC8butISFwT-Wl7EV0hUK0BQ # Free Code Camp
-                  - UCCMi6F5Ac3kQDfffWXQGZDw # Guided Hacking
-                  - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
-                  - UClcE-kVhqyiHCcjYwcpfj9w # Live Overflow
+                      - title: VaultWarden
+                        url: https://vaultwarden.hosted.fail/
+                        check-url: https://vaultwarden.hosted.fail/alive
+                  - type: split-column
+                    max-columns: 1
+                    widgets:
+                      - type: clock
+                        hide-header: true
+                        hour-format: 24h
+                        timezones:
+                          - timezone: UTC
+                            label: UTC
+                      - type: weather
+                        hide-header: true
+                        hide-location: true
+                        location: Edgewater, Florida, United States
+                        units: imperial
+                        hour-format: 24h
+                      - type: releases
+                        hide-header: true
+                        collapse-after: 5
+                        cache: 1d
+                        repositories:
+                          - fluxcd/flux2
+                          - kubernetes/kubernetes
+                          - siderolabs/talos
+                          - cilium/cilium
+                          - ggml-org/llama.cpp
               - type: split-column
+                max-columns: 2
                 widgets:
-                  - type: reddit
-                    subreddit: selfhosted
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: terraform
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: kubernetes
-                    show-thumbnails: true
-                  - type: reddit
-                    subreddit: localllama
-                    show-thumbnails: true
-          - size: small
-            widgets:
-              - type: calendar
-                first-day-of-week: sunday
-              - type: weather
-                location: Edgewater, Florida, United States
-                units: imperial
-                hour-format: 24h
-              - type: releases
-                collapse-after: 99
-                cache: 1d
-                repositories:
-                  - fluxcd/flux2
-                  - kubernetes/kubernetes
-                  - siderolabs/talos
+                  - type: group
+                    widgets:
+                      - type: rss
+                        title: Feeds
+                        style: detailed-list
+                        limit: 25
+                        collapse-after: 8
+                        cache: 6h
+                        feeds:
+                          - url: https://deepmind.com/blog/feed/basic
+                            title: DeepMind
+                            limit: 4
+                          - url: https://distrowatch.com/news/news-headlines.xml
+                            title: Distrowatch
+                            limit: 4
+                          - url: https://kubernetes.io/feed.xml
+                            title: Kubernetes
+                            limit: 4
+                          - url: https://selfh.st/rss/
+                            title: selfh.st
+                            limit: 4
+                          - url: https://lemmy.world/feeds/c/selfhosted.xml?sort=Hot
+                            title: c/selfhosted
+                            limit: 4
+                          - url: https://lemmy.world/feeds/c/homelab.xml?sort=Hot
+                            title: c/homelab
+                            limit: 4
+                          - url: https://discuss.kubernetes.io/latest.rss
+                            title: K8s Discuss
+                            limit: 4
+                          - url: https://discuss.hashicorp.com/c/terraform-core/27.rss
+                            title: Terraform Discuss
+                            limit: 4
+                          - url: https://opentofu.org/blog/rss.xml
+                            title: OpenTofu
+                            limit: 3
+                          - url: https://github.com/ggml-org/llama.cpp/discussions.atom
+                            title: llama.cpp Discussions
+                            limit: 4
+                          - url: https://simonwillison.net/atom/everything/
+                            title: Simon Willison
+                            limit: 4
+                          - url: https://huggingface.co/blog/feed.xml
+                            title: Hugging Face
+                            limit: 4
+                      - type: hacker-news
+                        limit: 15
+                        collapse-after: 8
+                      - type: lobsters
+                        title: Lobsters
+                        sort-by: hot
+                        tags:
+                          - devops
+                          - linux
+                          - networking
+                          - ai
+                        limit: 15
+                        collapse-after: 8
+                  - type: videos
+                    style: grid-cards
+                    collapse-after-rows: 4
+                    channels:
+                      - UC2WHjPDvbE6O328n17ZGcfg # Forrest Knight
+                      - UC8butISFwT-Wl7EV0hUK0BQ # Free Code Camp
+                      - UCCMi6F5Ac3kQDfffWXQGZDw # Guided Hacking
+                      - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
+                      - UClcE-kVhqyiHCcjYwcpfj9w # Live Overflow
