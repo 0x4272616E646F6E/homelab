@@ -2,7 +2,7 @@
   description = "Homelab Development Environment";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05"; # stable channel
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11"; # stable channel
     flake-utils.url = "github:numtide/flake-utils";
   };
 

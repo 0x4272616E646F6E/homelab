@@ -145,7 +145,6 @@ data:
       ! -path '*tdarr-temp*' \
       ! -path '*llamacpp-*' \
       ! -path '*dd-work*' \
-      ! -path '*waf-train*' \
       > "$SCAN_LIST" 2>/dev/null || true
     SKIPPED=$(find "$SCAN_PATHS" -type f -size +104857599c ! -path '*clamav-quarantine*' 2>/dev/null | wc -l)
     echo "Files to scan: $(wc -l < "$SCAN_LIST")"
