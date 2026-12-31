@@ -6,6 +6,7 @@
 .omc/
 .agents/
 GEMINI.md
+.codegraph/
 
 # Ignore MacOS-specific files
 .DS_Store
