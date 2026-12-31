@@ -19,23 +19,25 @@
   ],
   "enabledManagers": [
     "kubernetes",
-    "helm-values",
     "custom.regex",
     "github-actions",
     "terraform",
-    "terraform-version",
-    "ansible-galaxy"
+    "ansible-galaxy",
+    "nix"
   ],
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "extends": [
+      "schedule:weekly"
+    ]
+  },
   "kubernetes": {
     "managerFilePatterns": [
       "/(^|/)namespaces/.+\\.ya?ml$/",
-      "/(^|/)clusters/.+\\.ya?ml$/",
-      "/(^|/)talos/.+\\.ya?ml$/"
-    ]
-  },
-  "helm-values": {
-    "managerFilePatterns": [
-      "/(^|/)values\\.ya?ml$/"
+      "/(^|/)clusters/.+\\.ya?ml$/"
     ]
   },
   "customManagers": [
@@ -62,7 +64,7 @@
         "/(^|/)clusters/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=docker\\s+depName=(?<depName>\\S+)[\\s\\S]*?version:\\s*(?<currentValue>[^\\s]+)"
+        "#\\s*renovate:\\s*datasource=docker\\s+depName=(?<depName>\\S+)[\\s\\S]*?kind:\\s*HelmRelease[\\s\\S]*?chart:[\\s\\S]*?spec:[\\s\\S]*?version:\\s*(?<currentValue>[^\\s]+)"
       ],
       "datasourceTemplate": "docker",
       "depNameTemplate": "{{depName}}",
@@ -70,14 +72,13 @@
     },
     {
       "customType": "regex",
-      "description": "Bump GitHub release download URLs in kustomizations (requires a renovate: datasource=github-releases comment directly above the URL)",
+      "description": "Bump pinned tool versions in GitHub Actions workflows (requires a renovate comment directly above the version assignment)",
       "managerFilePatterns": [
-        "/(^|/)namespaces/.+/kustomization\\.ya?ml$/"
+        "/^\\.github/workflows/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=github-releases\\s+depName=(?<depName>\\S+)\\s*\\n\\s*-\\s*https://github\\.com/\\S+?/releases/download/(?<currentValue>v[^/\\s]+)/"
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\r?\\n\\s*[A-Z0-9_]+_VERSION=(?<currentValue>[^\\s\"']+)"
       ],
-      "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
     },
     {
@@ -97,13 +98,23 @@
   "packageRules": [
     {
       "description": "Label container image updates",
-      "matchManagers": ["kubernetes", "helm-values"],
+      "matchDatasources": ["docker"],
       "labels": ["deps", "container"]
     },
     {
       "description": "Label Helm chart updates",
-      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["helm"],
       "labels": ["deps", "helm"]
+    },
+    {
+      "description": "Label OCI Helm chart updates",
+      "matchPackageNames": ["ghcr.io/nginx/charts/nginx-gateway-fabric"],
+      "labels": ["deps", "helm"]
+    },
+    {
+      "description": "Label Nix flake updates",
+      "matchManagers": ["nix"],
+      "labels": ["deps", "nix"]
     },
     {
       "description": "Pin and label GitHub Actions",
@@ -115,12 +126,6 @@
       "description": "Pin all container image digests",
       "matchDatasources": ["docker"],
       "pinDigests": true
-    },
-    {
-      "description": "Do not pin nushell digests.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/nushell/nushell"],
-      "pinDigests": false
     },
     {
       "description": "Disable digest pinning for custom regex-managed docker packages (formats don't support digests)",
@@ -162,22 +167,16 @@
       "automerge": false
     },
     {
-      "description": "Keep Jellyfin on semver tags only",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],
-      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:[-.+].*)?$/"
-    },
-    {
       "description": "SearXNG tags are <date>-<commit>; docker versioning treats the commit as an incompatible suffix and never offers an update. Same-day builds compare equal, so the newest date wins.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/searxng/searxng"],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-[0-9a-f]+$"
     },
     {
-      "description": "Keep nzbget on versioned+date tags only",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["lscr.io/linuxserver/nzbget"],
-      "allowedVersions": "/^\\d+\\.\\d+\\.\\d{8}(?:[-.+].*)?$/"
+      "description": "Group ClickStack cluster and operator chart updates together",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["clickstack", "clickstack-operators"],
+      "groupName": "clickstack"
     },
     {
       "description": "Bump the nginx-gateway-fabric chart and its control-plane and data-plane images together. NGF requires them at the same version: a skewed control plane writes a main.conf include that duplicates worker_processes against an older nginx image, so the config test fails and nginx never starts.",
