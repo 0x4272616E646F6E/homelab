@@ -9,3 +9,4 @@ resources:
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
+  - secrets.enc.yaml
