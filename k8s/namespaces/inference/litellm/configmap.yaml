@@ -15,41 +15,6 @@ data:
           api_base: http://llamacpp-model.inference.svc.cluster.local:8000/v1
           api_key: none
           timeout: 900
-      - model_name: embeddinggemma-2
-        litellm_params:
-          model: openai/embeddinggemma-2
-          api_base: http://llamacpp-embedding.inference.svc.cluster.local:8000/v1
-          api_key: none
-          timeout: 60
-        model_info:
-          mode: embedding
-      - model_name: zerank-2
-        litellm_params:
-          # llama-server's /rerank is Cohere/Jina-shaped; LiteLLM appends /rerank
-          model: hosted_vllm/zerank-2
-          api_base: http://llamacpp-reranker.inference.svc.cluster.local:8000
-          api_key: none
-          timeout: 60
-        model_info:
-          mode: rerank
-      - model_name: ZONOS3-Mini
-        litellm_params:
-          # llama-server rejects OpenAI voice names (alloy, ...); send a ZONOS3 voice
-          model: openai/ZONOS3-Mini
-          api_base: http://llamacpp-tts.inference.svc.cluster.local:8000/v1
-          api_key: none
-          timeout: 120
-        model_info:
-          mode: audio_speech
-      - model_name: whisper-large-v3-turbo
-        litellm_params:
-          # whisper-server ignores the model field; one model per pod
-          model: openai/whisper-large-v3-turbo
-          api_base: http://whispercpp-asr.inference.svc.cluster.local:8000/v1
-          api_key: none
-          timeout: 300
-        model_info:
-          mode: audio_transcription
     search_tools:
       - search_tool_name: searxng
         litellm_params:
@@ -62,6 +27,44 @@ data:
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
       cancel_on_disconnect: true
+      store_model_in_db: false
+    mcp_servers:
+      web:
+        url: "http://web-mcp.inference.svc.cluster.local:8000/mcp"
+        transport: "http"
+        available_on_public_internet: false
+      k8s:
+        url: "http://k8s-mcp.inference.svc.cluster.local:8080/mcp"
+        transport: "http"
+        available_on_public_internet: false
+      forgejo:
+        url: "http://forgejo-mcp.development.svc.cluster.local:8080/"
+        transport: "http"
+        available_on_public_internet: false
+        allowed_tools:
+          - search_repositories
+          - list_my_repositories
+          - list_org_repositories
+          - get_repository
+          - list_repo_issues
+          - get_issue
+          - list_issue_comments
+          - list_pull_requests
+          - get_pull_request
+          - list_action_tasks
+          - list_releases
+          - list_repo_labels
+          - list_repo_milestones
+          - list_wiki_pages
+          - get_wiki_page
+      clickhouse:
+        url: "http://clickhouse-mcp.monitoring.svc.cluster.local:8000/mcp"
+        transport: "http"
+        available_on_public_internet: false
+      context7:
+        url: "https://mcp.context7.com/mcp"
+        transport: "http"
+        available_on_public_internet: true
   sampling_policy.py: |
     from litellm.integrations.custom_logger import CustomLogger
 

@@ -23,7 +23,7 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: open-webui
+            app.kubernetes.io/name: web-mcp
       authentication:
         mode: required
       toPorts:

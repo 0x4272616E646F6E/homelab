@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-mcp
+  namespace: inference
+  annotations:
+    goldilocks.fairwinds.com/vpa-resource-policy: >
+      { "containerPolicies": [
+      { "containerName": "k8s-mcp",
+      "minAllowed": { "cpu": "10m", "memory": "32Mi" },
+      "maxAllowed": { "cpu": "500m", "memory": "256Mi" },
+      "controlledValues": "RequestsOnly" } ] }
+  labels:
+    app.kubernetes.io/name: k8s-mcp
+    app.kubernetes.io/managed-by: flux
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: k8s-mcp
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: k8s-mcp
+        app.kubernetes.io/managed-by: flux
+    spec:
+      runtimeClassName: gvisor
+      serviceAccountName: k8s-mcp
+      automountServiceAccountToken: true
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: k8s-mcp
+        # renovate: datasource=docker depName=ghcr.io/containers/kubernetes-mcp-server
+        image: ghcr.io/containers/kubernetes-mcp-server:v0.2.0@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0
+        imagePullPolicy: IfNotPresent
+        env:
+        - { name: TZ, value: America/New_York }
+        ports:
+        - { containerPort: 8080, name: http }
+        resources:
+          requests: { cpu: "10m",  memory: "32Mi" }
+          limits:   { cpu: "500m", memory: "256Mi" }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        volumeMounts:
+        - { name: config, mountPath: /etc/kubernetes-mcp-server/config.toml, subPath: config.toml, readOnly: true }
+        readinessProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 30
+          timeoutSeconds: 5
+      volumes:
+      - name: config
+        configMap: { name: k8s-mcp-config }

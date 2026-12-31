@@ -12,6 +12,7 @@ resources:
   - networkpolicy.yaml
   - serviceaccount.yaml
   - clickstack/
+  - clickhouse-mcp/
   - otel-k8s/
   - alert-bridge/
   - holmes/

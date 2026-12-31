@@ -144,8 +144,6 @@ data:
       ! -path '*clickstack-mongodb*' \
       ! -path '*tdarr-temp*' \
       ! -path '*llamacpp-*' \
-      ! -path '*whispercpp-asr*' \
-      ! -path '*qdrant-pvc*' \
       ! -path '*dd-work*' \
       ! -path '*waf-train*' \
       > "$SCAN_LIST" 2>/dev/null || true

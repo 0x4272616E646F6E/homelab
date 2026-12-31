@@ -1,0 +1,24 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-mcp
+  namespace: development
+  labels:
+    app.kubernetes.io/name: forgejo-mcp
+    app.kubernetes.io/managed-by: flux
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-mcp
+      app.kubernetes.io/managed-by: flux
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: inference
+            app.kubernetes.io/name: litellm
+      authentication:
+        mode: required
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

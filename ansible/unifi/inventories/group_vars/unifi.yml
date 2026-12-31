@@ -136,12 +136,6 @@ unifi_dns_records:
   - key: auth.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail
-  - key: llm.hosted.fail
-    record_type: CNAME
-    value: nginx.hosted.fail
-  - key: mcp.hosted.fail
-    record_type: CNAME
-    value: nginx.hosted.fail
   - key: shelfmark.hosted.fail
     record_type: CNAME
     value: nginx.hosted.fail

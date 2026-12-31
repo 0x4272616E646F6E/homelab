@@ -11,5 +11,6 @@ resources:
   - namespace.yaml
   - renovate/
   - forgejo/
+  - forgejo-mcp/
   - forgejo-runner/
   - pr-agent/

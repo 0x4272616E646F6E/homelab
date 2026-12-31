@@ -10,12 +10,7 @@ labels:
 resources:
   - namespace.yaml
   - llamacpp/
-  - llamacpp-embedding/
-  - llamacpp-reranker/
-  - llamacpp-tts/
-  - whispercpp-asr/
-  - qdrant/
   - searxng/
+  - web-mcp/
+  - k8s-mcp/
   - litellm/
-  - open-webui/
-  - knowledge-mcp/
